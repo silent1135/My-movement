@@ -94,7 +94,7 @@ function augment(s,x){
 }
 defaults=()=>augment(oldDefaults());
 normalize=x=>augment(oldNormalize(x),x.v2);
-state=augment(state,state.v2);
+try{const saved=localStorage.getItem(KEY);state=saved?normalize(JSON.parse(saved)):augment(state,state.v2);}catch(e){state=augment(state,state.v2);storageOK=false;}
 libMode='exercises';
 const v=()=>state.v2;
 const viewDay=()=>v().days[selected]||{mode:'normal',mod:v().rotation[v().cursor],equipment:v().equipment,difficulty:v().difficulty};
