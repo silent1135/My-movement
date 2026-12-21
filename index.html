@@ -31,5 +31,163 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('change',e=>{if(e.target.id==='dateSelect'&&e.target.value&&e.target.value<=dateKey()){selected=e.target.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;const q=query.toLowerCase();const list=(libMode==='tutorials'?state.tutorials:state.exercises).filter(t=>(cat==='全部'||t.category===cat)&&[t.title,t.name,t.category,t.note,t.detail,t.url].some(s=>String(s||'').toLowerCase().includes(q)));$('#libList').innerHTML=libraryItems(list)}});
 document.addEventListener('submit',e=>{if(e.target.id==='modalForm')return;e.preventDefault();const fd=new FormData(e.target);switch(e.target.id){case 'feedbackForm':state.feedback[selected]=Object.fromEntries(fd.entries());save();toast('身体反馈已保存');break;case 'minForm':state.minimum=fd.get('minimum');save();toast('保底任务已更新');break;case 'settingsForm':state.name=fd.get('name').trim()||'我的训练空间';state.goal=fd.get('goal');state.reward=fd.get('reward');state.xpStep=+fd.get('xpStep');save();toast('设置已保存');break}});
-$('#fileInput').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const next=normalize(JSON.parse(await file.text()));if(confirm('导入将替换现有数据，是否继续？')){state=next;save();toast('备份已导入')}}catch(err){toast('导入失败：请选择有效的动一点 JSON 备份')}});render();
+$('#fileInput').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const next=normalize(JSON.parse(await file.text()));if(confirm('导入将替换现有数据，是否继续？')){state=next;save();toast('备份已导入')}}catch(err){toast('导入失败：请选择有效的动一点 JSON 备份')}});
+(function installV2(){
+const mods=['背部','核心','胸部','臀腿','手臂与肩'];
+// Each movement: stable id, name, muscle, starting dose, cue, setup, finish, mistake, diagram.
+const rows=[
+['dbrow','单臂哑铃划船','背阔肌、中背',10,'肘向髋部拉，不用手腕发力','一手扶稳凳，髋向后折，背自然平直，另一手垂下哑铃。','肘沿躯干向后，稍停，慢慢下放；两侧交替。','扭腰、耸肩、猛拉。','row'],
+['dbreverse','俯身哑铃反向飞鸟','三角肌后束、上背',12,'手肘微弯，向两侧打开','轻重量，屈髋俯身，双手垂下。','上臂向两侧打开至舒适高度，控制还原。','甩动、抬肩、仰头。','fly'],
+['pronew','俯卧 W 举','肩胛周围肌群',10,'肩胛轻向后，不挺腰','俯卧垫上，肘弯成 W 形，额头可垫毛巾。','轻抬双手和肘，短暂停留，缓慢下降。','抬头、腰部过伸。','prone'],
+['lat','高位下拉','背阔肌',12,'手像挂钩，肘向下走','调压腿垫，握杆，躯干稳定。','拉杆至上胸附近，慢慢回放。','颈后下拉、过度后仰。','lat'],
+['cabrow','坐姿器械划船','中背、背阔肌',12,'肘向后，肩不耸','脚踩踏板，保持躯干稳定，握把前伸。','拉向下胸或上腹，控制回放。','后仰借力、圆腰。','cabrow'],
+['facepull','绳索面拉','三角肌后束、上背',12,'拉向脸两侧，肩保持自然','滑轮调至脸附近，轻重量握绳两端。','肘向外，双手分开拉至脸两侧，慢回。','腰后仰、过重、耸肩。','face'],
+['deadbug','死虫式','腹部深层肌群',8,'呼气时肋骨回收，腰不拱','仰卧抬腿屈膝，双手向上。','缓慢伸对侧手脚，回到起点再换侧。','憋气、腰离垫。','dead'],
+['plank','平板支撑','核心稳定',20,'保持呼吸，头胸髋成线','前臂与脚尖支撑，肘在肩下。','保持姿势至目标秒数，必要时屈膝。','塌腰、臀过高、憋气。','plank'],
+['bird','鸟狗式','核心、腰髋稳定',8,'对侧延伸，骨盆不转','四点跪姿，手在肩下，膝在髋下。','伸对侧手脚至舒适幅度，慢慢收回。','腰过伸、身体旋转。','bird'],
+['pallof','绳索抗旋转推举','核心抗旋转',10,'抵抗绳索拉扯，不转腰','侧对滑轮，双手在胸前握把，轻屈膝。','向正前推直，停一下，慢收回；换侧。','转身、憋气。','pallof'],
+['crunch','器械卷腹','腹直肌',12,'肋骨向骨盆靠近','按器械说明调座椅，选择轻重量。','缓慢卷起躯干，控制回到中立。','手拉头颈、猛弯腰。','crunch'],
+['floorpress','哑铃地板卧推','胸大肌、肱三头肌',12,'胸和上臂推起，不耸肩','仰卧屈膝，肘与躯干约30–60度，哑铃在胸两侧。','向上推至手肘接近伸直，慢慢下放至上臂轻触垫。','肘过度外展、哑铃碰撞、腰过拱。','press'],
+['inclinepush','上斜俯卧撑','胸、肱三头肌',8,'胸向支撑面靠近，躯干一条线','双手撑稳定的墙或高凳，脚向后。','屈肘下降，推回起点；高度按能力调。','塌腰、耸肩。','push'],
+['squeeze','哑铃夹胸推举','胸大肌',10,'轻轻向内夹紧，同时推起','仰卧屈膝，双哑铃在胸前轻贴。','保持轻夹，向上推举，慢慢下放。','用过大重量、手腕折弯。','press'],
+['chestpress','坐姿器械推胸','胸大肌',12,'上臂向前推，肩胛稳定','调座椅至握把约胸高，双脚踩实。','推至接近伸肘，慢回至舒适位置。','耸肩、肘过度向后。','seatedpress'],
+['inclinedb','上斜哑铃卧推','上胸、肱三头肌',10,'沿胸上方推起，慢放','凳背约15–30度，双脚踩稳，哑铃置胸侧。','向上推举，控制回放；必要时请人协助。','腰过拱、重量失控。','inclinepress'],
+['pecdeck','蝴蝶机夹胸','胸大肌',12,'抱树般向中间合拢','调座椅，握把与胸接近同高。','肘微弯，双臂向前合拢，慢慢展开。','拉伸过深、肩前侧疼痛。','pec'],
+['glute','臀桥','臀大肌',12,'脚踩稳，臀部抬起，不顶腰','仰卧屈膝，双脚与髋同宽。','呼气抬髋至肩髋膝接近一线，缓慢下降。','腰过伸、膝内扣。','bridge'],
+['goblet','哑铃杯式深蹲','臀肌、股四头肌',10,'脚掌三点踩稳，膝随脚尖','双手持轻哑铃于胸前，双脚舒适站距。','髋膝一起弯曲，蹲至舒适幅度，站起。','强行压深、膝内扣、疼痛硬撑。','squat'],
+['dbhinge','哑铃罗马尼亚硬拉','臀肌、腘绳肌',10,'髋向后推，背自然平直','双手持轻哑铃于腿前，膝微屈。','髋向后折，哑铃贴腿下移至舒适幅度，站起。','弯腰代偿、追求触地。','hinge'],
+['clamshell','蚌式开合','臀中肌',12,'骨盆不翻，膝盖向上打开','侧卧屈膝，双脚相贴。','上方膝盖慢抬，保持骨盆稳定，再放下。','身体后滚、幅度过大。','clam'],
+['calf','站姿提踵','小腿肌群',15,'脚跟垂直抬起，慢放','双脚站稳，可扶墙。','抬高脚跟，停一秒后缓慢下降。','弹跳、脚踝内外翻。','calf'],
+['hipthrust','器械臀推','臀大肌',12,'臀部收缩，肋骨不外翻','按器械说明固定骨盆垫和脚的位置。','伸髋至舒适位置，慢慢下降。','腰代偿、顶得过高。','bridge'],
+['legpress','腿举','股四头肌、臀肌',12,'脚踩实，膝跟随脚尖','调座椅，双脚置踏板，选择轻重量。','推开踏板，缓慢屈髋膝至骨盆仍稳定的位置。','锁死膝盖、骨盆卷起、疼痛硬撑。','legpress'],
+['abduct','坐姿髋外展','臀中肌',15,'臀侧发力，躯干不晃','调座椅与腿垫，双膝贴垫。','向外打开至舒适幅度，慢慢合拢。','借惯性、过大幅度。','abduct'],
+['legcurl','坐姿腿弯举','腘绳肌',12,'脚跟向下后方拉','膝关节对准转轴，按器械说明调垫。','屈膝拉动腿垫，慢慢还原。','抬髋、猛甩。','legcurl'],
+['dbshoulder','坐姿哑铃肩推','三角肌、肱三头肌',10,'肘在腕下，向上推','坐稳，哑铃置肩旁，前臂近竖直。','推至舒适高度，控制下降。','过度挺腰、耸肩、强行幅度。','shoulder'],
+['lateral','哑铃侧平举','三角肌中束',12,'手肘带动，轻重量','双脚站稳，双臂自然下垂。','肘微弯，向两侧抬至舒适高度，慢放。','甩腰、耸肩、手腕乱转。','lateral'],
+['curl','哑铃弯举','肱二头肌',12,'上臂不动，屈肘','站稳，哑铃垂在身体两侧。','屈肘举起哑铃，慢慢伸肘。','摆动身体、肘前移。','curl'],
+['triceps','仰卧哑铃臂屈伸','肱三头肌',10,'上臂稳定，肘伸直','仰卧，轻哑铃举于胸上方，双手稳定握紧。','缓慢屈肘让哑铃向头侧移动，再伸肘。','重量过大、肘外翻、无法控制。','triceps'],
+['machinepress','坐姿器械肩推','三角肌',10,'向上推，保持躯干稳定','调座椅，握把在肩附近。','推至舒适高度，慢放。','过伸腰、耸肩。','shoulder'],
+['reversepec','反向蝴蝶机飞鸟','三角肌后束',12,'上臂向外后打开','面向靠垫坐稳，调把手。','双臂向两侧展开，慢回。','挺腰、肩部挤压。','pec'],
+['pushdown','绳索三头下压','肱三头肌',12,'肘贴身，只动前臂','面向滑轮握绳，肘屈曲靠近身体。','向下伸肘，慢回起点。','身体压绳、肘摆动。','pushdown'],
+['walk3','起身活动','全身、下肢',3,'轻松走动','离开椅子。','走动3分钟，按需重复。','刻意运动到疲劳。','walk'],
+['ankle','勾脚／踝泵','小腿肌群',20,'脚尖交替向上和向下','坐稳或仰卧，放松膝部。','交替背屈和跖屈，缓慢完成。','动作过快、疼痛硬撑。','ankle'],
+['posture','不跷二郎腿','坐姿习惯',1,'双脚自然着地','椅子高度舒适。','经常变换姿势，发现跷腿时放下。','强迫长时间保持同一姿势。','sit']
+];
+const catalog=Object.fromEntries(rows.map(r=>[r[0],{id:r[0],name:r[1],muscle:r[2],reps:r[3],cue:r[4],setup:r[5],finish:r[6],error:r[7],pose:r[8]}]));
+const standard={home:[['dbrow','dbreverse','pronew'],['deadbug','plank','bird'],['floorpress','inclinepush','squeeze'],['glute','goblet','dbhinge','clamshell','calf'],['dbshoulder','lateral','curl','triceps']],gym:[['lat','cabrow','dbrow','facepull'],['deadbug','plank','pallof','crunch'],['chestpress','inclinedb','pecdeck','inclinepush'],['hipthrust','legpress','abduct','legcurl','calf'],['machinepress','lateral','reversepec','curl','pushdown']]};
+const initial=()=>({equipment:'home',difficulty:'beginner',theme:'green',rotation:[0,1,2,3,4],cursor:0,days:{},sets:{},habits:[],habitLog:{},links:{},dose:{},programs:JSON.parse(JSON.stringify(standard)),weights:{warm:10,run:25,stretch:10,strength:30,free:5,body:10,habit:5},fixed:{warm:'动作待补充',run:30,stretch:'按自己的拉伸流程'},free:['walk3','ankle','posture'],body:[],hidden:[]});
+const oldDefaults=defaults,oldNormalize=normalize,oldToday=today,oldPlan=plan,oldLibrary=library,oldItems=libraryItems,oldSettings=settings,oldRender=render,oldHandle=handle,oldEdit=editEx;
+function augment(s,x){
+ const z=initial(),a=x&&typeof x==='object'?x:{};
+ s.v2={...z,...a, fixed:{...z.fixed,...a.fixed},weights:{...z.weights,...a.weights},programs:{...z.programs,...a.programs}};
+ const v=s.v2;
+ if(!['home','gym'].includes(v.equipment))v.equipment='home';
+ if(!['beginner','advanced'].includes(v.difficulty))v.difficulty='beginner';
+ if(!Array.isArray(v.rotation)||v.rotation.length!==5||new Set(v.rotation).size!==5||!v.rotation.every(i=>Number.isInteger(i)&&i>=0&&i<5))v.rotation=z.rotation;
+ v.cursor=Math.max(0,Math.min(4,Number(v.cursor)||0));
+ for(const k of ['days','sets','habitLog','links','dose'])if(!v[k]||typeof v[k]!=='object'||Array.isArray(v[k]))v[k]={};
+ for(const k of ['habits','free','body','hidden'])if(!Array.isArray(v[k]))v[k]=z[k];
+ for(const k of ['home','gym'])if(!Array.isArray(v.programs[k])||v.programs[k].length!==5||!v.programs[k].every(Array.isArray))v.programs[k]=z.programs[k];
+ for(const c of Object.values(catalog)){if(v.hidden.includes(c.id))continue;const old=s.exercises.find(e=>e.id===c.id);if(!old){let g=standard.home.findIndex(l=>l.includes(c.id));if(g<0)g=standard.gym.findIndex(l=>l.includes(c.id));s.exercises.push({id:c.id,name:c.name,category:g>=0?mods[g]:'久坐活动',mins:3,xp:5,detail:c.cue+'。'+c.setup+c.finish+' 注意：'+c.error});}}
+ for(const c of mods)if(!categories.includes(c))categories.push(c);
+ s.version=2;return s;
+}
+defaults=()=>augment(oldDefaults());
+normalize=x=>augment(oldNormalize(x),x.v2);
+state=augment(state,state.v2);
+libMode='exercises';
+const v=()=>state.v2;
+const viewDay=()=>v().days[selected]||{mode:'normal',mod:v().rotation[v().cursor],equipment:v().equipment,difficulty:v().difficulty};
+function ensureDay(){return v().days[selected]||(v().days[selected]={...viewDay()});}
+const currentIDs=()=>v().programs[viewDay().equipment][viewDay().mod].filter(id=>ex(id));
+const dose=id=>{const d=v().dose[id]||{},c=catalog[id];return {sets:Math.max(1,Math.min(8,+d.sets|| (viewDay().difficulty==='advanced'?3:2))),reps:Math.max(1,Math.min(100,+d.reps||(c?.reps||10))),unit:id==='plank'?'秒':(['dbrow','deadbug','bird','pallof','clamshell'].includes(id)?'次/侧':'次')};};
+const logID=id=>'v2:'+id;
+const has=id=>plannedDone(logID(id));
+function toggleTask(id,name,mins,xpValue){if(selected>dateKey())return;const l=logsFor(selected).find(x=>x.exerciseId===logID(id)&&x.kind==='planned');if(l){state.logs=state.logs.filter(x=>x.id!==l.id);save();return;}addLog({id:logID(id),name,mins:Math.max(0,+mins||0),xp:Math.max(0,+xpValue||0)});}
+function choice(label,act,value,selectedValue){return action(esc(label),act,selectedValue===value?'primary small':'ghost small',attr('value',value));}
+function task(id,name,note,points,mins){return `<div class="item row"><div class="grow"><h3>${esc(name)}</h3><small>${esc(note)} · +${points} XP</small></div>${action(has(id)?'✓':'完成','v2-task',has(id)?'small primary':'small ghost',attr('id',id)+` ${attr('name',name)} ${attr('mins',mins)} ${attr('xp',points)}`)}</div>`;}
+function moveLink(id){return action('动作详情 →','v2-detail','small ghost',attr('id',id));}
+function exerciseRow(id){const e=ex(id),d=dose(id),k=selected+'|'+viewDay().equipment+'|'+viewDay().mod+'|'+id,r=v().sets[k]||{done:[],kg:''},c=catalog[id];if(!e)return '';return `<div class="item"><div class="row"><div class="grow"><h3>${esc(e.name)}</h3><small>${d.sets}组 × ${d.reps}${d.unit} · ${esc(c?.cue||e.detail||'')}</small></div>${moveLink(id)}</div><div class="row" style="margin-top:9px"><div class="actions">${Array.from({length:d.sets},(_,i)=>action(r.done.includes(i)?'✓ '+(i+1):'第'+(i+1)+'组','v2-set',r.done.includes(i)?'small primary':'small ghost',attr('id',id)+' '+attr('i',i))).join('')}</div>${action(r.kg===''?'重量':esc(r.kg)+' kg','v2-weight','small ghost',attr('id',id))}</div></div>`;}
+function freeRows(ids){return ids.filter(id=>ex(id)).map(id=>{const e=ex(id);return `<div class="item row"><div class="grow"><h3>${esc(e.name)}</h3><small>${esc(id==='ankle'?'20次':id==='posture'?'发现就调整，不用保持僵硬':e.mins+'分钟')} · +${Math.max(0,Number(v().weights.free)||0)} XP</small></div>${moveLink(id)}${action(has('free:'+id)?'✓':'完成','v2-task',has('free:'+id)?'small primary':'small ghost',attr('id','free:'+id)+' '+attr('name',e.name)+' '+attr('mins',id==='posture'?0:e.mins)+' '+attr('xp',v().weights.free))}</div>`}).join('');}
+function habitRows(){return v().habits.length?v().habits.map(h=>{const val=v().habitLog[selected+'|'+h.id];return `<div class="item row"><div class="grow"><h3>${esc(h.name)}</h3><small>${esc(h.target||'自由记录')}${val!==undefined?' · '+esc(val):''}</small></div>${action(val!==undefined?'修改':'记录','v2-habit-log','small ghost',attr('id',h.id))}</div>`}).join(''):'<p class="muted">暂未设定必做生活习惯。可按自己的节奏添加睡眠、饮食或饮水记录。</p>';}
+today=function(){
+ const d=viewDay(),ids=currentIDs(),l=logsFor(selected),w=v().weights,f=oldToday().split('<div class="card"><h2>身体反馈')[1];
+ const total=ids.reduce((n,id)=>n+dose(id).sets,0),setsDone=ids.reduce((n,id)=>n+(v().sets[selected+'|'+d.equipment+'|'+d.mod+'|'+id]?.done?.length||0),0);
+ return `<div class="row"><div class="eyebrow">TODAY / ${esc(pretty(selected))}</div><div class="actions">${action('‹','prev-day','small ghost')}<input style="width:133px" id="dateSelect" type="date" value="${selected}" max="${dateKey()}">${action('›','next-day','small ghost',selected>=dateKey()?'disabled':'')}</div></div><section class="hero"><small>MY PACE · V2.0</small><h1>${l.length?'每一步都算数。':'今天，先动一点。'}</h1><p>不必追求完美，按自己舒服的节奏开始。休息也有价值。</p><div class="actions">${choice('正常日','v2-mode','normal',d.mode)}${choice('忙碌日','v2-mode','busy',d.mode)}${choice('恢复日','v2-mode','recovery',d.mode)}</div></section><div class="metrics"><div class="metric"><small>今日活动</small><div class="num">${sum(l,'mins')}<small> min</small></div></div><div class="metric"><small>今日积累</small><div class="num">+${sum(l,'xp')}<small> XP</small></div></div><div class="metric"><small>力量组数</small><div class="num">${setsDone}<small>组</small></div></div></div><div class="card"><div class="row"><h2>01 今日计划</h2>${action('调整','go-plan','small ghost')}</div>${d.mode==='normal'?task('warm','跑前热身',v().fixed.warm,w.warm,0)+`<div class="item row"><div class="grow"><h3>有氧 · 跑步</h3><small>目标 ${esc(v().fixed.run)} 分钟 · 实际时长可记录</small></div>${action(has('run')?'已记录 / 修改':'记录跑步','v2-run','small '+(has('run')?'primary':'ghost'))}</div>`+task('stretch','跑后拉伸',v().fixed.stretch,w.stretch,0)+`<h3 style="margin-top:18px">力量 · ${mods[d.mod]}</h3><div class="actions">${choice('哑铃 / 瑜伽垫','v2-equipment','home',d.equipment)}${choice('健身房器械','v2-equipment','gym',d.equipment)}</div><div class="actions">${choice('入门','v2-difficulty','beginner',d.difficulty)}${choice('进阶','v2-difficulty','advanced',d.difficulty)}</div><p class="muted">轻重量，保留2–3次余力；不适时减少负荷。每组即时记录，不强求全部完成。</p>${ids.map(exerciseRow).join('')||'<p>可在计划中添加动作。</p>'}${action(d.finished?'✓ 已进入下一轮':'结束本次力量训练 / 轮换','v2-finish','primary',d.finished||!setsDone?'disabled':'')}`:d.mode==='busy'?freeRows(v().free):task('recovery','轻松散步 / 恢复','按身体状态',10,5)+'<p class="muted">今天无需补做跑步或力量训练。</p>'}</div><div class="card"><h2>02 自由活动</h2>${d.mode==='busy'?'':freeRows(v().free)}${v().body.filter(id=>ex(id)).map(id=>task('body:'+id,ex(id).name,'体态专项',w.body,ex(id).mins)+moveLink(id)).join('')}${action('＋ 从动作库选择','v2-free-library','small ghost')} ${action('＋ 自定义活动','custom-log','small ghost')}<p class="muted">体态视频待加入；不需要补偿式训练。</p></div><div class="card"><h2>03 生活习惯 <small>可选</small></h2>${habitRows()}${action('＋ 自定义习惯','v2-new-habit','small ghost')}</div>${f!==undefined?'<div class="card"><h2>身体反馈'+f:''}<div class="card"><h2>今天的记录</h2>${l.map(a=>`<div class="item row"><div class="grow"><h3>${esc(a.name)}</h3><small>${a.mins}分钟 · +${a.xp} XP</small></div>${a.exerciseId.startsWith('v2:set:')||a.exerciseId.startsWith('v2:habit:')?'<small>在原任务修改</small>':action('撤销','remove-log','small ghost',attr('id',a.id))}</div>`).join('')||'<p class="muted">还没有记录。</p>'}</div>`;
+};
+plan=function(){return `<div class="eyebrow">PLAN / 循环与固定</div><h1>我的训练计划</h1><div class="card"><h2>每天的固定流程</h2><p>跑前热身 → 跑步 ${esc(v().fixed.run)} 分钟 → 跑后拉伸 → 力量</p><small>正常日适用。允许恢复日或忙碌日，不需要补课。</small>${action('编辑固定任务','v2-fixed','small ghost')}</div><div class="card"><div class="row"><h2>五分化循环</h2>${action('调整顺序','v2-order','small ghost')}</div>${v().rotation.map((m,i)=>`<div class="item row"><small>第${i+1}轮</small><div class="grow"><h3>${mods[m]}</h3><small>哑铃 ${v().programs.home[m].length}个 · 器械 ${v().programs.gym[m].length}个</small></div>${i===v().cursor?'<span class="tag">下一次</span>':''}</div>`).join('')}<p class="muted">完成一次力量训练后轮换，休息日不跳过。</p>${action('编辑各模块动作','v2-program','small ghost')}</div><div class="card"><h2>忙碌日保底</h2>${v().free.filter(id=>ex(id)).map(id=>`<p>${esc(ex(id).name)}${id==='ankle'?' · 20次':id==='walk3'?' · 3分钟':''}</p>`).join('')}${action('编辑保底动作','v2-pick','small ghost',attr('id','free'))}</div><div class="card"><h2>体态专项（自由活动）</h2>${v().body.map(id=>ex(id)?`<p>${esc(ex(id).name)}</p>`:'').join('')||'<p class="muted">等待你的教程。</p>'}${action('编辑体态动作','v2-pick','small ghost',attr('id','body'))}</div><div class="card"><h2>生活习惯</h2>${v().habits.map(h=>`<div class="item row"><div class="grow">${esc(h.name)} <small>${esc(h.target)}</small></div>${action('编辑','v2-new-habit','small ghost',attr('id',h.id))}</div>`).join('')||'<p class="muted">可选，自由添加。</p>'}${action('＋ 习惯','v2-new-habit','small ghost')}</div>`;};
+ // Two-position schematic illustrations. Simplified side/front views with body joints and equipment.
+ const poses={
+ row:[[[45,25],[55,39],[86,58],[98,86],[112,89],[84,86],[49,72]],[[45,25],[55,39],[86,58],[98,86],[112,89],[75,42],[55,57]]],
+ fly:[[[48,25],[57,40],[86,59],[98,86],[111,89],[58,61],[58,83]],[[48,25],[57,40],[86,59],[98,86],[111,89],[42,41],[24,34]]],
+ prone:[[[23,75],[38,72],[83,75],[113,76],[137,77],[45,82],[26,83]],[[23,70],[38,72],[83,75],[113,76],[137,77],[48,52],[27,50]]],
+ lat:[[[69,30],[69,44],[69,69],[98,70],[98,90],[56,19],[50,8]],[[69,30],[69,44],[69,69],[98,70],[98,90],[49,53],[49,31]]],
+ cabrow:[[[43,31],[44,45],[50,69],[89,73],[118,74],[67,50],[103,50]],[[43,31],[44,45],[50,69],[89,73],[118,74],[33,56],[55,55]]],
+ face:[[[65,20],[65,34],[65,59],[64,81],[65,91],[85,37],[112,36]],[[65,20],[65,34],[65,59],[64,81],[65,91],[42,36],[58,20]]],
+ dead:[[[26,78],[41,80],[78,81],[78,45],[109,45],[41,55],[41,22]],[[26,78],[41,80],[78,81],[105,70],[141,70],[20,68],[8,62]]],
+ plank:[[[24,46],[37,54],[82,65],[113,75],[139,87],[39,85],[60,87]],[[24,46],[37,54],[82,65],[113,75],[139,87],[39,85],[60,87]]],
+ bird:[[[116,30],[105,45],[60,45],[59,83],[39,86],[105,65],[105,88]],[[116,30],[105,45],[60,45],[32,45],[8,46],[126,45],[148,45]]],
+ pallof:[[[65,20],[65,34],[65,58],[65,80],[66,91],[83,46],[68,45]],[[65,20],[65,34],[65,58],[65,80],[66,91],[90,42],[120,42]]],
+ crunch:[[[55,19],[55,34],[58,65],[89,67],[91,90],[75,43],[80,30]],[[76,35],[67,44],[58,65],[89,67],[91,90],[79,52],[90,48]]],
+ press:[[[24,78],[40,80],[81,80],[111,48],[137,90],[40,63],[40,48]],[[24,78],[40,80],[81,80],[111,48],[137,90],[40,40],[40,16]]],
+ push:[[[28,28],[41,35],[84,56],[118,76],[139,88],[33,60],[26,78]],[[24,41],[36,49],[82,65],[118,77],[139,88],[48,60],[26,78]]],
+ seatedpress:[[[52,26],[52,41],[53,66],[87,68],[87,90],[35,50],[57,50]],[[52,26],[52,41],[53,66],[87,68],[87,90],[82,48],[119,48]]],
+ inclinepress:[[[34,39],[45,49],[75,76],[109,58],[123,91],[42,37],[50,23]],[[34,39],[45,49],[75,76],[109,58],[123,91],[45,24],[45,5]]],
+ pec:[[[75,19],[75,34],[75,59],[65,78],[65,91],[43,36],[21,37]],[[75,19],[75,34],[75,59],[65,78],[65,91],[59,44],[75,42]]],
+ bridge:[[[23,79],[37,81],[78,81],[110,49],[136,90],[51,88],[65,88]],[[23,79],[37,81],[80,48],[110,49],[136,90],[51,88],[65,88]]],
+ squat:[[[75,16],[75,31],[75,56],[75,78],[75,91],[85,43],[76,38]],[[64,25],[59,39],[48,64],[91,72],[75,91],[76,49],[61,46]]],
+ hinge:[[[70,17],[70,32],[70,57],[72,78],[73,91],[70,52],[70,68]],[[37,28],[48,39],[77,57],[75,78],[73,91],[49,65],[49,83]]],
+ clam:[[[22,66],[39,72],[79,76],[108,59],[136,78],[40,88],[57,88]],[[22,66],[39,72],[79,76],[106,38],[136,78],[40,88],[57,88]]],
+ calf:[[[75,18],[75,31],[75,56],[75,78],[75,90],[92,46],[108,46]],[[75,10],[75,23],[75,48],[75,70],[85,88],[92,38],[108,38]]],
+ legpress:[[[27,38],[43,46],[63,70],[92,42],[111,51],[62,63],[78,69]],[[27,38],[43,46],[63,70],[98,58],[129,45],[62,63],[78,69]]],
+ abduct:[[[75,20],[75,33],[75,61],[64,77],[64,91],[91,48],[90,62]],[[75,20],[75,33],[75,61],[39,75],[36,90],[91,48],[90,62]]],
+ legcurl:[[[43,25],[43,39],[43,64],[82,65],[123,64],[61,54],[75,56]],[[43,25],[43,39],[43,64],[82,65],[81,91],[61,54],[75,56]]],
+ shoulder:[[[75,30],[75,44],[75,68],[98,70],[98,91],[46,44],[46,24]],[[75,30],[75,44],[75,68],[98,70],[98,91],[55,20],[55,3]]],
+ lateral:[[[75,20],[75,33],[75,59],[67,80],[67,91],[58,53],[55,70]],[[75,20],[75,33],[75,59],[67,80],[67,91],[46,35],[19,35]]],
+ curl:[[[75,18],[75,32],[75,59],[75,80],[75,91],[87,51],[87,72]],[[75,18],[75,32],[75,59],[75,80],[75,91],[87,51],[79,32]]],
+ triceps:[[[24,78],[40,80],[81,80],[111,49],[137,90],[43,42],[22,43]],[[24,78],[40,80],[81,80],[111,49],[137,90],[43,42],[43,15]]],
+ pushdown:[[[65,18],[65,32],[65,59],[65,80],[65,91],[80,52],[105,48]],[[65,18],[65,32],[65,59],[65,80],[65,91],[80,52],[83,74]]],
+ walk:[[[65,15],[65,30],[65,56],[83,75],[100,91],[49,48],[39,62]],[[74,15],[74,30],[74,56],[59,75],[44,91],[91,48],[104,60]]],
+ ankle:[[[35,25],[35,40],[35,63],[75,64],[75,88],[52,52],[66,54]],[[35,25],[35,40],[35,63],[75,64],[94,82],[52,52],[66,54]]],
+ sit:[[[43,25],[43,40],[43,64],[83,65],[83,91],[63,54],[76,60]],[[43,25],[43,40],[43,64],[83,65],[83,91],[63,54],[76,60]]]
+ };
+ function diagram(pose){
+ const p=poses[pose];if(!p)return '';
+ const one=(j,n)=>{const [h,s,b,k,f,e,w]=j;const line=(a,c,color='var(--ink)',width=5)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;let eq='';if(['lat','cabrow','face','pallof','pushdown'].includes(pose))eq='<path d="M145 8V91M135 8H150M135 91H150" fill="none" stroke="#9aa9a0" stroke-width="3"/>';if(['cabrow','crunch','seatedpress','pec','abduct','legcurl','shoulder','sit'].includes(pose))eq+='<path d="M25 68H75M35 68V91M65 68V91" fill="none" stroke="#9aa9a0" stroke-width="3"/>';return `<svg viewBox="0 0 155 107" role="img" aria-label="${n}" style="width:100%;max-height:150px;background:var(--bg);border-radius:12px"><path d="M5 94H150" stroke="var(--line)" stroke-width="2"/>${eq}${line(s,b)}${line(b,k)}${line(k,f)}${line(s,e,'var(--green)',4)}${line(e,w,'var(--green)',4)}<circle cx="${h[0]}" cy="${h[1]}" r="7" fill="var(--green)"/><circle cx="${b[0]}" cy="${b[1]}" r="3" fill="var(--green)"/><text x="7" y="104" font-size="7" fill="var(--muted)">${n}</text></svg>`;};
+ return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${one(p[0],'01 起始')}${one(p[1],'02 完成 / 保持')}</div><small class="muted">简化姿势示意（非精确解剖图）；器械以现场说明为准。</small>`;
+ }
+ function showDetail(id){const e=ex(id),c=catalog[id],d=dose(id);if(!e)return;const link=safeURL(v().links[id]);dialog(e.name,`${c?diagram(c.pose)+`<p><b>主要肌群：</b>${esc(c.muscle)}</p><p><b>发力：</b>${esc(c.cue)}</p><p><b>起始：</b>${esc(c.setup)}</p><p><b>完成：</b>${esc(c.finish)}</p><p><b>避免：</b>${esc(c.error)}</p><p><b>呼吸：</b>发力时呼气，还原时吸气；保持自然呼吸。</p><p><b>入门：</b>2组 × ${c.reps}${d.unit}；先轻重量、动作稳定。<br><b>进阶：</b>动作稳定且无不适后可逐步到3组，或小幅增加重量，勿同时大幅加量。</p>`:`<p style="white-space:pre-wrap">${esc(e.detail)}</p>`}${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">打开我的视频教程 ↗</a></p>`:''}<p class="muted">有痛感、麻木或明显不适时停止。示意图为辅助，不代替现场指导。</p>${field('url','视频教程链接',v().links[id]||'','url')}${field('sets','自定义组数（留空使用默认）',v().dose[id]?.sets||'','number','min="1" max="8"')}${field('reps','自定义次数/秒数',v().dose[id]?.reps||'','number','min="1" max="100"')}${action('编辑动作本身','edit-ex','small ghost',attr('id',id))}`,'保存动作偏好',fd=>{v().links[id]=safeURL(fd.get('url'));v().dose[id]={sets:+fd.get('sets')||0,reps:+fd.get('reps')||0};save();});}
+ library=function(){return oldLibrary().replace('我的训练收藏','动作库与教程').replace('只需要收进来，不用今天就学会。慢慢整理，不追求完美。','动作、发力方式、示意和个人收藏都在这里。')};
+ libraryItems=function(list){if(libMode==='tutorials')return oldItems(list);return list.length?list.map(e=>`<div class="item row"><div class="grow"><h3>${esc(e.name)}</h3><small>${esc(e.category)} · ${esc(catalog[e.id]?.cue||e.detail)}</small></div>${moveLink(e.id)}${action('记录','add-ex-log','small ghost',attr('id',e.id))}</div>`).join(''):'<div class="empty">没有匹配的动作。</div>';};
+ const themes={green:['#f5f4ed','#fffefa','#202b26','#68746b','#e3e5db','#255f48','#e1eee4','#f2e7c6'],mono:['#f2f2f2','#ffffff','#151515','#626262','#dddddd','#303030','#e5e5e5','#eeeeee'],rpg:['#191a2c','#262942','#f1eaff','#b9b3d1','#41435d','#9b79dd','#353052','#48415d'],sport:['#101e2b','#1d3043','#e9f4ff','#a8bdd0','#35495c','#2877b8','#274561','#3a4e66']};
+ settings=function(){return `<div class="card"><h2>外观与训练偏好</h2><p class="muted">只有温和型教练，无每日评级，无惩罚。</p><h3>主题</h3><div class="actions">${[['green','自然治愈'],['mono','黑白简约'],['rpg','RPG养成'],['sport','专业运动']].map(([k,n])=>choice(n,'v2-theme',k,v().theme)).join('')}</div><h3>默认器械</h3><div class="actions">${choice('哑铃 / 瑜伽垫','v2-default-equipment','home',v().equipment)}${choice('健身房器械','v2-default-equipment','gym',v().equipment)}</div><h3>默认训练难度</h3><div class="actions">${choice('入门','v2-default-difficulty','beginner',v().difficulty)}${choice('进阶','v2-default-difficulty','advanced',v().difficulty)}</div>${action('修改经验权重','v2-xp','small ghost')}<h3>版本日志 V2.0</h3><p>五分化、两套器械方案、逐组记录、自定义习惯及四套主题。没有每日任务评级。</p></div>`+oldSettings().replace('版本 1.0','版本 2.0');};
+ render=function(){const t=themes[v().theme]||themes.green;['bg','card','ink','muted','line','green','soft','gold'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,t[i]));oldRender();};
+ function editHabit(id){const h=v().habits.find(h=>h.id===id)||{};dialog(id?'编辑习惯':'自定义生活习惯',field('name','名称',h.name||'','text','required')+`<div class="field"><label>记录类型</label><select name="type">${options(['完成','时间','数量','文字'],h.type||'时间')}</select></div>`+field('target','目标 / 单位（可留空）',h.target||'')+(id?action('删除习惯','v2-delete-habit','small danger',attr('id',id)):''),'保存',fd=>{const n={id:id||uid(),name:String(fd.get('name')).trim(),type:fd.get('type'),target:fd.get('target')};if(!n.name)return false;v().habits=v().habits.filter(h=>h.id!==n.id).concat(n);save();});}
+ handle=function(a,b){const id=b.dataset.id,val=b.dataset.value,d=viewDay();
+ if(!a.startsWith('v2-')){if(a==='reset'){oldHandle(a,b);state=augment(state,state.v2);render();return;}if(a==='delete-ex'&&catalog[id]){if(confirm('移除此动作？历史记录仍保留。')){v().hidden.push(id);state.exercises=state.exercises.filter(e=>e.id!==id);for(const k of ['home','gym'])v().programs[k]=v().programs[k].map(x=>x.filter(j=>j!==id));$('#modal').close();save();}return;}return oldHandle(a,b);}
+ switch(a){
+ case 'v2-task':toggleTask(id,b.dataset.name,b.dataset.mins,b.dataset.xp);break;
+ case 'v2-mode':ensureDay().mode=val;save();break;
+ case 'v2-equipment':ensureDay().equipment=val;save();break;
+ case 'v2-difficulty':ensureDay().difficulty=val;save();break;
+ case 'v2-theme':v().theme=val;save();break;
+ case 'v2-default-equipment':v().equipment=val;save();break;
+ case 'v2-default-difficulty':v().difficulty=val;save();break;
+ case 'v2-run':{const l=logsFor(selected).find(x=>x.exerciseId===logID('run'));dialog('记录有氧',field('mins','实际跑步 / 有氧分钟',l?.mins||v().fixed.run,'number','min="1" max="300" required'),'保存',fd=>{const n=+fd.get('mins');if(!n)return false;state.logs=state.logs.filter(x=>x!==l);addLog({id:logID('run'),name:'有氧跑步',mins:n,xp:Math.round(v().weights.run*Math.min(1,n/v().fixed.run))});});break;}
+ case 'v2-detail':showDetail(id);break;
+ case 'v2-free-library':libMode='exercises';query='';cat='全部';go('library');break;
+ case 'v2-set':case 'v2-weight':{const day=ensureDay(),k=selected+'|'+day.equipment+'|'+day.mod+'|'+id,r=v().sets[k]||(v().sets[k]={done:[],kg:''});if(a==='v2-weight'){dialog(ex(id).name,field('kg','重量 kg（可留空）',r.kg,'number','min="0" max="500" step="0.25"'),'保存',fd=>{r.kg=fd.get('kg');save()});break;}const i=+b.dataset.i,identifier=logID('set:'+k+':'+i),total=currentIDs().reduce((n,j)=>n+dose(j).sets,0);if(r.done.includes(i)){r.done=r.done.filter(j=>j!==i);state.logs=state.logs.filter(x=>x.exerciseId!==identifier);save();}else{r.done.push(i);const previous=sum(logsFor(selected).filter(l=>l.exerciseId.startsWith('v2:set:')),'xp');const pts=Math.max(0,Math.min(v().weights.strength-previous,Math.ceil(v().weights.strength/Math.max(total,1))));addLog({id:identifier,name:ex(id).name+' · 第'+(i+1)+'组',mins:0,xp:pts});}break;}
+ case 'v2-finish':if(selected!==dateKey()){toast('历史日仅记录，不改变轮换');break;}if(ensureDay().finished)break;ensureDay().finished=true;v().cursor=(v().rotation.indexOf(d.mod)+1)%5;save();toast('这一轮完成，下一次是'+mods[v().rotation[v().cursor]]);break;
+ case 'v2-fixed':dialog('固定任务',area('warm','热身说明',v().fixed.warm)+field('run','跑步目标分钟',v().fixed.run,'number','min="1" max="180" required')+area('stretch','拉伸说明',v().fixed.stretch),'保存',fd=>{v().fixed={warm:fd.get('warm'),run:+fd.get('run'),stretch:fd.get('stretch')};save()});break;
+ case 'v2-order':dialog('力量轮换顺序','<p class="muted">用1–5编号，必须各出现一次。</p>'+mods.map((m,i)=>field('m'+i,m,v().rotation.indexOf(i)+1,'number','min="1" max="5" required')).join(''),'保存',fd=>{const arr=mods.map((m,i)=>+fd.get('m'+i));if(new Set(arr).size!==5||arr.some(x=>x<1||x>5)){toast('请使用不同的1–5');return false;}v().rotation=[0,1,2,3,4].sort((a,b)=>arr[a]-arr[b]);v().cursor=0;save()});break;
+ case 'v2-program':dialog('选择训练模块',`<div class="field"><label>器械</label><select name="eq">${options(['home','gym'],v().equipment)}</select></div><div class="field"><label>部位</label><select name="module">${options(mods,mods[d.mod])}</select></div>`,'下一步',fd=>{const eq=fd.get('eq'),m=mods.indexOf(fd.get('module'));setTimeout(()=>dialog('编辑 '+mods[m],state.exercises.map(e=>`<label class="choice"><input type="checkbox" name="ids" value="${esc(e.id)}" ${v().programs[eq][m].includes(e.id)?'checked':''}>${esc(e.name)}</label>`).join(''),'保存',fd=>{v().programs[eq][m]=fd.getAll('ids');save()}),0);});break;
+ case 'v2-pick':dialog(id==='free'?'保底动作':'体态自由活动',state.exercises.map(e=>`<label class="choice"><input type="checkbox" name="ids" value="${esc(e.id)}" ${v()[id].includes(e.id)?'checked':''}>${esc(e.name)}</label>`).join(''),'保存',fd=>{v()[id]=fd.getAll('ids');save()});break;
+ case 'v2-new-habit':editHabit(id);break;
+ case 'v2-delete-habit':v().habits=v().habits.filter(h=>h.id!==id);$('#modal').close();save();break;
+ case 'v2-habit-log':{const h=v().habits.find(h=>h.id===id),key=selected+'|'+id;if(!h)break;const old=v().habitLog[key]??'';dialog(h.name,h.type==='文字'?area('value','记录',old):field('value','实际记录',old|| (h.type==='完成'?'已完成':''),h.type==='时间'?'time':h.type==='数量'?'number':'text','required'),'保存',fd=>{const val=fd.get('value');v().habitLog[key]=val;const tag=logID('habit:'+id);if(!plannedDone(tag))addLog({id:tag,name:h.name,mins:0,xp:v().weights.habit});else save()});break;}
+ case 'v2-xp':dialog('自定义XP权重',Object.entries({warm:'热身',run:'有氧',stretch:'拉伸',strength:'单日力量上限',free:'自由活动每项',body:'体态每项',habit:'习惯每项'}).map(([k,n])=>field(k,n,v().weights[k],'number','min="0" max="100" required')).join(''),'保存',fd=>{for(const k of Object.keys(v().weights))v().weights[k]=Math.min(100,Math.max(0,+fd.get(k)||0));save()});break;
+ }
+ };
+ document.querySelector('[data-tab="library"]').innerHTML='<span class="ico">▤</span>动作库';
+})();render();
 </script><script>if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn)); }</script></body></html>
