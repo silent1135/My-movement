@@ -518,7 +518,7 @@ function bind(modal,id){
 const safe=(x)=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function details(id,c,e,d,rest,notes){const m=info[id],a=A[id];let x=c||extras[id];if(!Object.hasOwn(A,id)||!m||!a||!x)return '';
 const [en,eq,region,cue,levels,alt,altID,breath]=m,group=a[3],free=!levels,staticMove=id==='plank'||id==='posture';
-const doseLabels=free?(id==='ankle'?[['建议次数','20 次'],['节奏','慢速'],['器械',eq]]:[['建议时长',id==='walk3'?'3 分钟':(e.mins||5)+' 分钟'],['节奏','舒适'],['器械',eq]]):[['组数',d.sets],['每组',d.reps+' '+d.unit],['组间休息',rest+'s']];
+const doseLabels=free&&!d.grouped?(id==='ankle'?[['建议次数','20 次'],['节奏','慢速'],['器械',eq]]:[['建议时长',id==='walk3'?'3 分钟':(e.mins||5)+' 分钟'],['节奏','舒适'],['器械',eq]]):[['组数',d.sets],['每组',d.reps+' '+d.unit],['组间休息',rest+'s']];
 if(id==='plank')x={...x,setup:'俯卧，双肘放在肩膀正下方，前臂平行向前，手掌贴垫。',finish:'脚趾踩实，前臂推地，抬起躯干。目光落在垫面，保持自然呼吸。想结束时先落膝。',cue:'腹部轻收、臀部稳定，身体从头到脚跟接近一条直线'};
 if(id==='clamshell')x={...x,setup:'侧卧，头下垫好支撑，双膝弯曲，双脚叠放。上侧手搭在髋部。',finish:'两脚保持接触，缓缓抬起上侧膝盖。骨盆要后滚时就停下，慢慢合拢。完成一侧再翻身换边。',cue:'上侧臀部外侧发力，手下的骨盆保持稳定'};
 if(id==='bird')x={...x,finish:'右手向前、左腿向后伸，收回到四点跪姿。再换左手和右腿。橙色标记表示伸出的手和脚。'};
