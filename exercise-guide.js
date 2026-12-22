@@ -1,4 +1,4 @@
-/* 动一点 V2.3.1 — original exercise illustrations and teaching-card metadata. */
+/* 动一点 V2.6 — static exercise illustrations and teaching-card metadata. */
 (function(){
 'use strict';
 const P=(s,view='side',face='right')=>{const a=s.split(' ').map(x=>x.split(',').map(Number));if(a.length!==7&&a.length!==11)throw Error('Bad pose '+s);return {a,view,face}};
@@ -476,52 +476,56 @@ function frame(id,t,other=false){
  if(flip)art='<g transform="translate(180 0) scale(-1 1)">'+art+'</g>';
  return board('0 '+(crop-4)+' 180 '+(124-crop),info[id][0],line([5,114],[175,114],'#cad5de',1.1)+art);
 }
-function scene(id,stage=0){return Object.hasOwn(A,id)?frame(id,stage):''}
+
+const photographs={"dbrow":{"src":"rep","start":"media/single-arm-db-row-start.webp","peak":"media/single-arm-db-row-peak.webp"},"dbreverse":{"src":"rep","start":"media/dumbbell-reverse-fly-start.webp","peak":"media/dumbbell-reverse-fly-peak.webp"},"cabrow":{"src":"rep","start":"media/seated-cable-row-start.webp","peak":"media/seated-cable-row-peak.webp"},"facepull":{"src":"rep","start":"media/face-pull-start.webp","peak":"media/face-pull-peak.webp"},"plank":{"src":"rep","start":"media/plank-main.webp","note":"保持头肩髋自然成线，疲劳时先落膝。"},"crunch":{"src":"rep","start":"media/machine-seated-crunch-start.webp","peak":"media/machine-seated-crunch-peak.webp"},"floorpress":{"src":"rep","start":"media/dumbbell-floor-press-start.webp","peak":"media/dumbbell-floor-press-peak.webp"},"inclinepush":{"src":"rep","start":"media/incline-push-ups-start.webp","peak":"media/incline-push-ups-peak.webp"},"chestpress":{"src":"rep","start":"media/chest-press-machine-start.webp","peak":"media/chest-press-machine-peak.webp"},"inclinedb":{"src":"rep","start":"media/incline-db-press-peak.webp","peak":"media/incline-db-press-start.webp"},"pecdeck":{"src":"rep","start":"media/machine-chest-fly-start.webp","peak":"media/machine-chest-fly-peak.webp"},"glute":{"src":"rep","start":"media/glute-bridge-start.webp","peak":"media/glute-bridge-peak.webp"},"goblet":{"src":"rep","start":"media/db-goblet-squat-start.webp","peak":"media/db-goblet-squat-peak.webp"},"dbhinge":{"src":"rep","start":"media/dumbbell-romanian-deadlift-start.webp","peak":"media/dumbbell-romanian-deadlift-peak.webp"},"clamshell":{"src":"rep","start":"media/clamshells-start.webp","peak":"media/clamshells-peak.webp","note":"头颈垫稳，双脚始终相贴，骨盆不要向后翻。"},"calf":{"src":"rep","start":"media/bodyweight-calf-raise-start.webp","peak":"media/bodyweight-calf-raise-peak.webp","note":"可用一只手扶墙或稳固支撑，保持平衡。"},"legpress":{"src":"rep","start":"media/leg-press-start.webp","peak":"media/leg-press-peak.webp","note":"推起时膝盖保留轻微弯曲，不锁死；下放不让骨盆卷起。"},"abduct":{"src":"rep","start":"media/hip-abduction-start.webp","peak":"media/hip-abduction-peak.webp"},"legcurl":{"src":"rep","start":"media/seated-leg-curl-start.webp","peak":"media/seated-leg-curl-peak.webp"},"dbshoulder":{"src":"rep","start":"media/seated-db-press-start.webp","peak":"media/seated-db-press-peak.webp"},"lateral":{"src":"rep","start":"media/lateral-raise-start.webp","peak":"media/lateral-raise-peak.webp"},"curl":{"src":"rep","start":"media/bicep-curl-start.webp","peak":"media/bicep-curl-peak.webp"},"machinepress":{"src":"rep","start":"media/machine-shoulder-press-start.webp","peak":"media/machine-shoulder-press-peak.webp"},"reversepec":{"src":"rep","start":"media/machine-reverse-fly-start.webp","peak":"media/machine-reverse-fly-peak.webp"},"walk3":{"src":"rep","start":"media/walking-main.webp"},"walk20":{"src":"rep","start":"media/walking-main.webp"},"rest":{"src":"rep","start":"media/walking-main.webp"},"deadbug":{"src":"3d","start":"media/3d-dead-bug-start.webp","peak":"media/3d-dead-bug-end.webp"},"bird":{"src":"3d","start":"media/3d-bird-dog-start.webp","peak":"media/3d-bird-dog-end.webp"},"lat":{"src":"3d","start":"media/3d-lat-pulldown-start.webp","peak":"media/3d-lat-pulldown-end.webp","note":"正面视角：横杆拉向上胸前方，不拉到颈后。"},"pallof":{"src":"3d","start":"media/3d-pallof-press-start.webp","peak":"media/3d-pallof-press-end.webp"},"hipthrust":{"src":"3d","start":"media/3d-hip-thrust-machine-start.webp","peak":"media/3d-hip-thrust-machine-end.webp"},"squeeze":{"src":"3d","start":"media/3d-dumbbell-squeeze-press-start.webp","peak":"media/3d-dumbbell-squeeze-press-end.webp","note":"图示为训练凳版本；瑜伽垫版在地板仰卧，双铃轻贴，肘触地即停。"},"triceps":{"src":"3d","start":"media/3d-dumbbell-skull-crusher-start.webp","peak":"media/3d-dumbbell-skull-crusher-end.webp","note":"图示为训练凳版本；在地板练习时保持上臂稳定，避免哑铃碰头。"},"pronew":{"src":"3d","start":"media/3d-prone-w-raise-start.webp","note":"图示只用于认识 W 形手臂位置；额头垫毛巾、胸部贴垫，小幅抬手肘。抬起阶段暂缺合适图。"},"pushdown":{"src":"3d","start":"media/3d-tricep-pushdowns-start.webp","peak":"media/3d-tricep-pushdowns-end.webp","note":"图示为直杆下压版本；换成绳索把手时保持肘靠体侧，慢慢回程。"}};
+const musclePhotos={"lat":[["media/muscle-latissimus-dorsi.webp","背阔肌"]],"dbrow":[["media/muscle-latissimus-dorsi.webp","背阔肌"],["media/muscle-rhomboids.webp","菱形肌"]],"cabrow":[["media/muscle-latissimus-dorsi.webp","背阔肌"],["media/muscle-rhomboids.webp","菱形肌"]],"pronew":[["media/muscle-trapezius.webp","斜方肌（中下部）"],["media/muscle-posterior-deltoid.webp","三角肌后束"]],"dbreverse":[["media/muscle-posterior-deltoid.webp","三角肌后束"],["media/muscle-rhomboids.webp","菱形肌"]],"facepull":[["media/muscle-posterior-deltoid.webp","三角肌后束"],["media/muscle-trapezius.webp","斜方肌"]],"reversepec":[["media/muscle-posterior-deltoid.webp","三角肌后束"]],"deadbug":[["media/muscle-transverse-abdominis.webp","腹横肌"],["media/muscle-rectus-abdominis.webp","腹直肌"]],"plank":[["media/muscle-rectus-abdominis.webp","腹直肌"],["media/muscle-transverse-abdominis.webp","腹横肌"]],"bird":[["media/muscle-erector-spinae.webp","竖脊肌"],["media/muscle-gluteus-maximus.webp","臀大肌"]],"pallof":[["media/muscle-obliques.webp","腹斜肌"],["media/muscle-transverse-abdominis.webp","腹横肌"]],"crunch":[["media/muscle-rectus-abdominis.webp","腹直肌"]],"floorpress":[["media/muscle-pectoralis-major.webp","胸大肌"],["media/muscle-triceps-brachii.webp","肱三头肌"]],"inclinepush":[["media/muscle-pectoralis-major.webp","胸大肌"],["media/muscle-triceps-brachii.webp","肱三头肌"]],"squeeze":[["media/muscle-pectoralis-major.webp","胸大肌"]],"chestpress":[["media/muscle-pectoralis-major.webp","胸大肌"],["media/muscle-triceps-brachii.webp","肱三头肌"]],"inclinedb":[["media/muscle-pectoralis-major.webp","胸大肌（锁骨部）"],["media/muscle-anterior-deltoid.webp","三角肌前束"]],"pecdeck":[["media/muscle-pectoralis-major.webp","胸大肌"]],"glute":[["media/muscle-gluteus-maximus.webp","臀大肌"],["media/muscle-hamstrings.webp","腘绳肌"]],"goblet":[["media/muscle-quadriceps.webp","股四头肌"],["media/muscle-gluteus-maximus.webp","臀大肌"]],"dbhinge":[["media/muscle-hamstrings.webp","腘绳肌"],["media/muscle-gluteus-maximus.webp","臀大肌"]],"clamshell":[["media/muscle-gluteus-medius.webp","臀中肌"]],"abduct":[["media/muscle-gluteus-medius.webp","臀中肌"]],"hipthrust":[["media/muscle-gluteus-maximus.webp","臀大肌"]],"legpress":[["media/muscle-quadriceps.webp","股四头肌"],["media/muscle-gluteus-maximus.webp","臀大肌"]],"legcurl":[["media/muscle-hamstrings.webp","腘绳肌"]],"calf":[["media/muscle-gastrocnemius.webp","腓肠肌"],["media/muscle-soleus.webp","比目鱼肌"]],"chair":[["media/muscle-quadriceps.webp","股四头肌"],["media/muscle-gluteus-maximus.webp","臀大肌"]],"ankle":[["media/muscle-tibialis-anterior.webp","胫骨前肌"],["media/muscle-gastrocnemius.webp","腓肠肌"]],"dbshoulder":[["media/muscle-anterior-deltoid.webp","三角肌前束"],["media/muscle-triceps-brachii.webp","肱三头肌"]],"machinepress":[["media/muscle-anterior-deltoid.webp","三角肌前束"],["media/muscle-triceps-brachii.webp","肱三头肌"]],"lateral":[["media/muscle-lateral-deltoid.webp","三角肌中束"]],"curl":[["media/muscle-biceps-brachii.webp","肱二头肌"]],"triceps":[["media/muscle-triceps-brachii.webp","肱三头肌"]],"pushdown":[["media/muscle-triceps-brachii.webp","肱三头肌"]]};
+const twoSides=new Set(['deadbug','bird','dbrow','clamshell','pallof']);
+const cueLabels={walk3:['自然步行'],walk20:['自然步行'],rest:['轻松步行'],glute:['仰卧屈膝','臀部抬高','缓慢落下'],lat:['手臂上举','横杆拉向上胸','控制回升'],deadbug:['仰卧，髋膝约 90°','右臂 + 左腿伸展','回到中间','左臂 + 右腿伸展','回到起始'],bird:['四点跪姿','左手 + 右腿伸展','回到四点跪姿','右手 + 左腿伸展','回到起始'],clamshell:['侧卧，双脚相贴','上侧膝盖打开','慢慢合拢','翻身，另一侧打开','慢慢合拢'],dbrow:['单手支撑','一侧划船','缓慢放下','换另一侧划船','缓慢放下'],pallof:['双手在胸前','抵抗侧向拉力，向前推','收回胸前','换方向，向前推','收回胸前'],plank:['前臂支撑，保持自然呼吸'],pronew:['俯卧，手臂摆成 W'],floorpress:['肘在地面附近','推起哑铃','缓慢回落'],goblet:['持铃站立','屈髋屈膝下蹲','站起'],hipthrust:['坐稳臀推机','伸髋抬起','控制下放'],legpress:['屈膝准备','向前推起','控制回程'],inclinedb:['哑铃在胸侧','向上推起','缓慢下放'],curl:['手臂自然下垂','弯举','慢慢放下'],calf:['脚跟着地','缓慢提踵','落下脚跟']};
+function frames(id){
+ const g=photographs[id];if(!g)return [];
+ const labels=cueLabels[id]||['起始姿势','发力位置','控制还原'];
+ if(!g.peak)return [{url:g.start,label:labels[0]||'姿势参考',mirror:false}];
+ if(twoSides.has(id))return [g.start,g.peak,g.start,g.peak,g.start].map((url,i)=>({url,label:labels[i],mirror:i>=3}));
+ return [g.start,g.peak,g.start].map((url,i)=>({url,label:labels[i],mirror:false}));
+}
+function scene(id,stage=0){
+ const g=photographs[id];return g?'<img class="exercise-photo" loading="lazy" decoding="async" src="'+(stage>0&&g.peak?g.peak:g.start)+'" alt="'+safe(info[id][0])+' 动作示意">':'<span class="photo-empty">动作指南</span>';
+}
 function player(id){
- const labels=stageLabels(id);
- const view={walk20:'以步行为例',badminton:'持拍准备示意',squeeze:'侧视图 · 双铃始终轻贴',lat:'背视图 · 杆在胸前',pronew:'俯视与侧视 · 手肘轻抬离垫',deadbug:'绿色腕带和脚带标出本侧动作',bird:'侧视图 · 对侧手脚',pallof:'正面与俯视 · 向前推',plank:'前臂向前 · 脚趾撑地',clamshell:'侧卧 · 头部垫稳，脚跟相贴'}[id]|| (labels.length===8?'左右各一次':'循环示范');
- return '<div class="trainer" data-movement="'+id+'"><div class="movie"><div class="camera">'+view+'</div><div class="pose-window">'+frame(id,0)+'</div></div><div class="cue-strip"><b>1 / '+labels.length+'</b><strong>'+labels[0]+'</strong></div><div class="phase-track">'+labels.map((l,i)=>'<button type="button" title="'+l+'" aria-label="第'+(i+1)+'步 '+l+'" data-frame="'+i+'"></button>').join('')+'</div><div class="transport"><button type="button" data-ctrl="prev">‹ 上一步</button><button type="button" data-ctrl="toggle">播放</button><button type="button" data-ctrl="next">下一步 ›</button></div></div>';
+ const g=photographs[id],f=frames(id);
+ if(!g)return '<div class="photo-placeholder"><strong>动作教学</strong><span>此动作暂缺合适图片，先查看下方步骤。</span></div>';
+ const mirrorTip=twoSides.has(id)?' · 换边图为镜像示意':'';
+ const label=f.length>1?'动作分解 · '+f.length+' 步':'姿势参考';
+ return '<section class="photo-teaching"><div class="photo-heading"><strong>'+label+'</strong><span>点击放大'+(f.length>1?' · 左右滑动':'')+'</span></div>'+
+ '<div class="photo-rail" tabindex="0" aria-label="动作分解图">'+f.map((x,i)=>'<button type="button" class="photo-step '+(f.length===1?'single-photo':'')+'" data-photo-open="'+i+'" aria-label="放大第'+(i+1)+'步 '+safe(x.label)+'"><img src="'+x.url+'" alt="'+safe(x.label)+'" '+(x.mirror?'class="photo-mirror"':'')+' loading="lazy" decoding="async"><span><b>'+String(i+1).padStart(2,'0')+'</b> '+safe(x.label)+'</span></button>').join('')+'</div>'+
+ (f.length>1?'<div class="photo-dots" aria-label="分解图导航">'+f.map((_,i)=>'<button type="button" data-photo-dot="'+i+'" aria-label="第'+(i+1)+'步" '+(!i?'aria-current="true"':'')+'></button>').join('')+'</div>':'')+
+ (g.note?'<p class="photo-note">'+safe(g.note)+'</p>':'')+
+ (mirrorTip?'<p class="photo-note">换边图为镜像示意，请按文字交替左右侧。</p>':'')+
+ '<dialog class="photo-lightbox" aria-label="动作图放大"><div class="photo-zoom-head"><strong data-zoom-label></strong><button type="button" data-photo-close aria-label="关闭图片">×</button></div><div class="photo-zoom-scroll"><img data-zoom-image alt=""></div><div class="photo-zoom-controls"><button type="button" data-photo-prev>‹ 上一步</button><span data-zoom-count></span><button type="button" data-photo-next>下一步 ›</button></div></dialog></section>';
 }
-let stopLast;
 function bind(modal,id){
- stopLast?.();const box=modal.querySelector('.trainer');if(!box||!Object.hasOwn(A,id)||!box.querySelectorAll)return;
- const labels=stageLabels(id),nodes=Array.from(box.querySelectorAll('[data-frame]')),play=box.querySelector('[data-ctrl="toggle"]'),screen=box.querySelector('.pose-window');
- let timer=0,last=-1,elapsed=0,rate=1300,running=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,start=performance.now(),painted=-100;
- function show(n,ratio){
-  const part=n%4,other=n>3,walk=['walk3','walk20','rest'].includes(id);
-  const u=(1-Math.cos(Math.PI*ratio))/2;
-  const level=part===0?0:part===1?u:part===2?1:1-u;
-  const mirror=walk?part===3:other;
-  if(n!==last){
-   last=n;box.querySelector('.cue-strip strong').textContent=labels[n];box.querySelector('.cue-strip b').textContent=(n+1)+' / '+labels.length;
-   nodes.forEach((el,i)=>el.setAttribute('aria-current',String(i===n)));
-  }
-  const code=Math.round(level*40)+(mirror?100:0);
-  if(code!==painted){screen.innerHTML=frame(id,level,mirror);painted=code}
- }
- function loop(now){
-  if(!modal.open||!box.isConnected||!running)return;
-  elapsed=(now-start)/rate;const n=Math.floor(elapsed);show(n%labels.length,elapsed-n);
-  timer=requestAnimationFrame(loop);
- }
- const sync=()=>{cancelAnimationFrame(timer);play.textContent=running?'Ⅱ 暂停':'▶ 播放';if(running){start=performance.now()-elapsed*rate;timer=requestAnimationFrame(loop)}};
- box.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ctrl==='toggle')running=!running;
-  else{running=false;let i=b.dataset.frame===undefined?last+(b.dataset.ctrl==='prev'?-1:1):Number(b.dataset.frame);
-   i=(i+labels.length)%labels.length;elapsed=i+([0,.56,0,.73][i%4]);show(i,elapsed-i);}
-  sync();
- });
- const stop=()=>{running=false;cancelAnimationFrame(timer);modal.removeEventListener('close',stop)};
- modal.addEventListener('close',stop);stopLast=stop;show(0,0);sync();
+ const box=modal.querySelector('.photo-teaching');if(!box||!box.querySelectorAll)return;
+ const rail=box.querySelector('.photo-rail'),steps=Array.from(box.querySelectorAll('[data-photo-open]')),dots=Array.from(box.querySelectorAll('[data-photo-dot]')),zoom=box.querySelector('.photo-lightbox'),data=frames(id);if(!rail||!zoom||!steps.length)return;
+ let active=0,zoomIndex=0,startX=0,startY=0;
+ function select(i){active=i;dots.forEach((d,k)=>d.setAttribute('aria-current',String(i===k)))}
+ function show(i){zoomIndex=Math.max(0,Math.min(data.length-1,i));const x=data[zoomIndex],im=zoom.querySelector('[data-zoom-image]');im.src=x.url;im.alt=x.label;im.classList.toggle('photo-mirror',x.mirror);zoom.querySelector('[data-zoom-label]').textContent=x.label;zoom.querySelector('[data-zoom-count]').textContent=(zoomIndex+1)+' / '+data.length;zoom.querySelector('[data-photo-prev]').disabled=zoomIndex===0;zoom.querySelector('[data-photo-next]').disabled=zoomIndex===data.length-1}
+ box.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;if(el.dataset.photoOpen!==undefined){show(Number(el.dataset.photoOpen));if(!zoom.open)zoom.showModal()}else if(el.dataset.photoDot!==undefined){const i=Number(el.dataset.photoDot);rail.scrollTo({left:steps[i].offsetLeft-steps[0].offsetLeft,behavior:'smooth'});select(i)}else if(el.hasAttribute('data-photo-close'))zoom.close();else if(el.hasAttribute('data-photo-prev'))show(zoomIndex-1);else if(el.hasAttribute('data-photo-next'))show(zoomIndex+1)});
+ rail.addEventListener('scroll',()=>{let i=0;while(i+1<steps.length&&steps[i+1].offsetLeft-steps[0].offsetLeft<=rail.scrollLeft+15)i++;select(i)},{passive:true});
+ zoom.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;startY=e.changedTouches[0].clientY},{passive:true});zoom.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)show(zoomIndex+(dx<0?1:-1))},{passive:true});
+ zoom.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(zoomIndex-1);if(e.key==='ArrowRight')show(zoomIndex+1)});
+ modal.addEventListener('close',()=>{if(zoom.open)zoom.close()},{once:true});
 }
+function muscleCards(id){const rows=musclePhotos[id];if(!rows)return '<div class="guide-bodies"><div>'+plate(id,false)+'<b>正面</b></div><div>'+plate(id,true)+'<b>背面</b></div></div>';
+ return '<div class="muscle-photos">'+rows.map(([url,name])=>'<figure><img loading="lazy" decoding="async" src="'+url+'" alt="'+safe(name)+' 位置"><figcaption>'+safe(name)+'</figcaption></figure>').join('')+'</div>';
+}
+function credits(id){const source=photographs[id]?.src;return '<p class="guide-note">'+(source==='3d'?'动作图：<a href="https://github.com/hitmanrepo/open-exercise-illustrations" target="_blank" rel="noopener noreferrer">Open Exercise Illustrations（CC0）</a>。':'')+'<a href="https://repdb.co/" target="_blank" rel="noopener noreferrer">Exercise data by RepDB (repdb.co)</a>。图像用于教学参考，非医学诊断；器械以现场结构为准。</p>';}
 const safe=(x)=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function details(id,c,e,d,rest,notes){const m=info[id],a=A[id];let x=c||extras[id];if(!Object.hasOwn(A,id)||!m||!a||!x)return '';
 const [en,eq,region,cue,levels,alt,altID,breath]=m,group=a[3],free=!levels,staticMove=id==='plank'||id==='posture';
 const doseLabels=free&&!d.grouped?(id==='ankle'?[['建议次数','20 次'],['节奏','慢速'],['器械',eq]]:[['建议时长',id==='walk3'?'3 分钟':(e.mins||5)+' 分钟'],['节奏','舒适'],['器械',eq]]):[['组数',d.sets],['每组',d.reps+' '+d.unit],['组间休息',rest+'s']];
 if(id==='plank')x={...x,setup:'俯卧，双肘放在肩膀正下方，前臂平行向前，手掌贴垫。',finish:'脚趾踩实，前臂推地，抬起躯干。目光落在垫面，保持自然呼吸。想结束时先落膝。',cue:'腹部轻收、臀部稳定，身体从头到脚跟接近一条直线'};
 if(id==='clamshell')x={...x,setup:'侧卧，头下垫好支撑，双膝弯曲，双脚叠放。上侧手搭在髋部。',finish:'两脚保持接触，缓缓抬起上侧膝盖。骨盆要后滚时就停下，慢慢合拢。完成一侧再翻身换边。',cue:'上侧臀部外侧发力，手下的骨盆保持稳定'};
-if(id==='bird')x={...x,finish:'右手向前、左腿向后伸，收回到四点跪姿。再换左手和右腿。橙色标记表示伸出的手和脚。'};
+if(id==='bird')x={...x,finish:'右手向前、左腿向后伸，收回到四点跪姿。再换左手和右腿。伸出的手和腿必须是对侧。'};
 if(id==='lat')x={...x,setup:'调整座椅和压腿垫，让双脚踩稳。正握横杆，双手略宽于肩。',finish:'肘向下、向身体两侧靠拢，杆拉至上胸前方。保持颈部自然，控制横杆回升。',cue:'腋下到背部两侧收紧，别把横杆拉到颈后'};
 if(id==='pronew')x={...x,muscle:'中下斜方肌、肩胛周围肌群',cue:'肩胛骨向脊柱轻收，肩膀远离耳朵',finish:'手和肘一同轻抬离垫，保持 W 形。额头留在毛巾上，别抬胸借力。'};
 if(id==='deadbug')x={...x,setup:'仰卧，髋膝弯曲约 90°，双臂向上。伸展幅度以腰部保持稳定为限。',finish:'右臂向头顶方向伸、左腿向前伸。回中后换左臂和右腿。每侧伸出再收回算该侧一次。'};
@@ -532,13 +536,13 @@ const alternate=altID===id?safe(alt):'<button type="button" class="ghost small g
 return '<article class="guide"><div class="guide-sub"><div>'+safe(en)+'</div><span>'+safe(eq)+'</span></div>'+
 player(id)+
 '<div class="guide-dose">'+doseLabels.map(([k,val])=>'<div><span>'+safe(k)+'</span><strong>'+safe(val)+'</strong></div>').join('')+'</div>'+
-(group==='whole'?'':'<section class="guide-section"><h3>目标肌群</h3><div class="guide-muscle"><div class="guide-bodies"><div>'+plate(id,false)+'<b>正面</b></div><div>'+plate(id,true)+'<b>背面</b></div></div><div><strong>'+safe(x.muscle)+'</strong><p>'+safe(region)+'</p><p class="guide-cue">'+safe(cue)+'</p></div></div><div class="plate-key">红色标出主要训练区域</div></section>')+
+(group==='whole'?'':'<section class="guide-section"><h3>目标肌群</h3><div class="guide-muscle">'+muscleCards(id)+'<div><strong>'+safe(x.muscle)+'</strong><p>'+safe(region)+'</p><p class="guide-cue">'+safe(cue)+'</p></div></div><div class="plate-key">橙红色标出肌肉所在区域</div></section>')+
 '<section class="guide-section"><h3>动作步骤</h3><ol class="guide-steps">'+[['准备',step1],['稳定',step2],['发力',step3],['还原 / 结束',step4]].map(([title,txt])=>'<li><div><strong>'+title+'</strong><p>'+safe(txt)+'</p></div></li>').join('')+'</ol></section>'+
 '<section class="guide-section guide-good"><h3>✓ 正确发力感</h3><p>'+safe(x.cue)+'。动作应当可控，目标区域有发力感；不必追求酸痛。</p><h3>呼吸方式</h3><p>'+safe(breath)+'。</p></section>'+
 '<section class="guide-section guide-warn"><h3>✕ 常见错误</h3><p>'+safe(x.error)+'</p><p>出现明显疼痛、麻木或异常不适时停止，不要硬撑。</p></section>'+
 (levels?'<section class="guide-section"><h3>难度进阶</h3><div class="guide-levels">'+levels.split('|').map((title,i)=>'<div><b>Lv.'+(i+1)+'</b><span>'+safe(title)+'</span><strong>'+(id==='plank'?'按稳定时长':i===0?'2 组 × '+safe(x.reps||d.reps)+safe(d.unit):i===3?'按能力调整':'2–3 组 × '+safe(x.reps||d.reps)+safe(d.unit))+'</strong></div>').join('')+'</div><p class="guide-note">动作稳定、能呼吸、没有疼痛或次日加重，再尝试下一档。等级不绑定 XP。</p></section>':'')+
 '<section class="guide-section"><h3>替代动作</h3>'+alternate+'</section>'+
-'<section class="guide-section guide-sources"><h3>动作参考</h3><a target="_blank" rel="noopener noreferrer" href="https://www.acefitness.org/resources/everyone/exercise-library/">ACE 动作库 ↗</a>'+linkNHS+'<p class="guide-note">分解动画供学习动作顺序，肌群图仅标示大致区域。器械结构以现场为准。<a href="https://github.com/HichamELBSI/react-native-body-highlighter" target="_blank" rel="noopener noreferrer">肌群底图来源 · MIT</a></p></section></article>';
+'<section class="guide-section guide-sources"><h3>动作参考</h3><a target="_blank" rel="noopener noreferrer" href="https://www.acefitness.org/resources/everyone/exercise-library/">ACE 动作库 ↗</a>'+linkNHS+''+credits(id)+'</section></article>';
 }
 window.MovementGuide={has:id=>Object.hasOwn(A,id)&&Object.hasOwn(info,id),details,scene,info,bind,frame,stageLabels};
 })();
