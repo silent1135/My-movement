@@ -1,4 +1,4 @@
-/* 动一点 V2.2 — original exercise illustrations and teaching-card metadata. */
+/* 动一点 V2.3 — original exercise illustrations and teaching-card metadata. */
 (function(){
 'use strict';
 const P=(s,view='side',face='right')=>{const a=s.split(' ').map(x=>x.split(',').map(Number));if(a.length!==7&&a.length!==11)throw Error('Bad pose '+s);return {a,view,face}};
@@ -127,8 +127,8 @@ const cable=(x,y,a)=>ellipse([x,y],3.5,3.5,colors.eqDark)+line([x,y],a,colors.eq
 const tower=(x)=>rail([x,8],[x,112])+rail([x-11,8],[x+9,8])+rect(x-6,78,12,34,'#98a6ae',2)+rail([x-13,113],[x+13,113]);
 const bar=(a,b)=>line(a,b,colors.eqDark,3);
 if(['mat','matdb','squeeze','hipbench'].includes(type))under+=rect(7,111,163,5,colors.mat,2);
-if(type==='dbbench')under+=chair(20,90,42);
-if(['seat','seatdb','ankle','crunch','chestmachine','shouldermachine','pec','reversepec','abduct','legcurl','lat','cabrow'].includes(type)){const x=type==='cabrow'?35:type==='legcurl'?24:type==='crunch'?38:type==='chestmachine'?30:49;under+=chair(x,b[1]+4,type==='cabrow'?44:60);if(!['cabrow','lat','ankle','reversepec'].includes(type))under+=rect(x-3,39,6,39,colors.eq,2);}
+if(type==='dbbench')under+=chair(16,90,33);
+if(['seat','seatdb','ankle','crunch','chestmachine','shouldermachine','pec','reversepec','abduct','legcurl','lat','cabrow'].includes(type)){const x=type==='cabrow'?35:type==='legcurl'?24:type==='crunch'?38:type==='chestmachine'?30:type==='ankle'||type==='seat'?32:49;under+=chair(x,b[1]+4,type==='cabrow'?44:60);if(!['cabrow','lat','ankle','reversepec'].includes(type))under+=rect(x-3,39,6,39,colors.eq,2);}
 if(type==='chairsit')under+=chair(25,81,48)+rect(24,41,5,42,colors.eq);
 if(type==='box')under+=rect(7,77,24,35,colors.eqDark,3)+rect(5,74,28,5,colors.eq,2);
 if(type==='inclinebench')under+=rail([29,48],[95,99])+rail([95,99],[95,112])+rail([37,56],[37,112])+bar([81,91],[116,91]);
@@ -143,17 +143,15 @@ if(type==='shouldermachine'){under+=rail([38,12],[38,111])+rail([140,12],[140,11
 if(type==='pec'||type==='reversepec'){under+=rail([20,22],[20,112])+rail([158,22],[158,112]);over+=line([20,29],w1,colors.eq,2.5)+line([158,29],w2,colors.eq,2.5)+bar(w1,add(w1,[0,5]))+bar(w2,add(w2,[0,5]));}
 if(type==='legpress'){under+=rail([16,47],[83,98])+rail([83,98],[83,112])+rail([112,96],[169,45]);over+=line([a1[0]-2,a1[1]-13],[a1[0]+11,a1[1]+4],colors.eqDark,6);}
 if(type==='abduct')over+=line([k1[0]-5,k1[1]-5],[k1[0]-5,k1[1]+5],colors.eqDark,5)+line([z.k2[0]+5,z.k2[1]-5],[z.k2[0]+5,z.k2[1]+5],colors.eqDark,5);
-if(type==='legcurl'){under+=rail([89,77],[111,103]);over+=ellipse([a1[0],a1[1]-5],6,5,colors.eqDark);}
-if(type==='racket'){const r=add(w2,[11,stage===1?5:-13]);over+=line(w2,r,colors.eqDark,2)+ellipse(add(r,[5,stage===1?2:-8]),7,10,'none',colors.eqDark,1.7)+line(add(r,[-1,-12]),add(r,[11,-4]),colors.eq,.7);}
-if(['db','matdb','seatdb','inclinebench','dbbench','squeeze','goblet'].includes(type)){over+=weight(w1,type==='goblet'?90:0);if(z.front&&type!=='goblet'||['matdb','inclinebench','squeeze'].includes(type))over+=weight(w2);if(type==='db'&&z.face==='down')over+=weight(w2);}
+if(type==='legcurl'){under+=rail([89,77],[89,111]);over+=ellipse([a1[0],a1[1]-5],6,5,colors.eqDark);}
+if(type==='racket'){const r=add(w2,[11,18*stage-13]);over+=line(w2,r,colors.eqDark,2)+ellipse(add(r,[5,10*stage-8]),7,10,'none',colors.eqDark,1.7)+line(add(r,[-1,-12]),add(r,[11,-4]),colors.eq,.7);}
+if(['db','matdb','seatdb','inclinebench','dbbench','squeeze','goblet'].includes(type)){over+=weight(w1,type==='goblet'?90:0);if(z.front&&type!=='goblet'||['matdb','inclinebench','squeeze'].includes(type))over+=weight(w2);if(type==='db'&&z.face==='down'){if(z.w1[0]<70)over+=weight(w2);else under+=weight(w2);}}
 return {under,over};
 }
 function person(z,group,type,stage){const {h,s,b,s1,s2,b1,b2,e1,w1,k1,a1,e2,w2,k2,a2,front,face}=z;
 const c=colors, backFace=face==='back', far=!front, sideSign=face==='left'?-1:1;
-const leg=(hip,k,a,dark,i)=>{const shorts=dark?c.shortDark:c.short,skin=dark?c.skinDark:c.skin, mid=mix(hip,k,.4);let q=limb(hip,mid,7.3,6.8,shorts)+limb(mid,k,6.7,4.2,skin)+joint(k,4.1,skin)+limb(k,a,4.7,2.6,skin);if(['quadglute'].includes(group))q+=limb(mix(hip,k,.30),mix(hip,k,.79),3.4,2.7,c.red,'none');if(['ham','hamglute'].includes(group))q+=limb(mix(hip,k,.22),mix(hip,k,.83),3.4,2.5,c.red,'none');if(group==='calf')q+=limb(mix(k,a,.15),mix(k,a,.68),3,2,c.red,'none');let tilt=type==='ankle'?(stage===0?-24:29):type==='support'&&stage===1?48:0;return q+shoe(a,k,face,front,tilt);};
-const arm=(sh,e,w,dark)=>{const col=dark?c.skinDark:c.skin;let q=limb(sh,e,5.1,3.2,col)+joint(e,3.15,col)+limb(e,w,3.7,2.5,col)+ellipse(w,3.2,3.5,col,c.stroke,.45);
-if(group==='biceps'||group==='triceps')q+=limb(mix(sh,e,.22),mix(sh,e,.75),2.7,2.1,c.red,'none');
-return q;};
+const leg=(hip,k,a,dark,i)=>{const shorts=dark?c.shortDark:c.short,skin=dark?c.skinDark:c.skin, mid=mix(hip,k,.4);let q=limb(hip,mid,7.3,6.8,shorts)+limb(mid,k,6.7,4.2,skin)+joint(k,4.1,skin)+limb(k,a,4.7,2.6,skin);if(['quadglute'].includes(group))q+=limb(mix(hip,k,.30),mix(hip,k,.79),3.4,2.7,c.red,'none');if(['ham','hamglute'].includes(group))q+=limb(mix(hip,k,.22),mix(hip,k,.83),3.4,2.5,c.red,'none');if(group==='calf')q+=limb(mix(k,a,.15),mix(k,a,.68),3,2,c.red,'none');if(type==='ankle'){return q+line(a,add(a,[13*Math.cos(-.68+stage*1.19),13*Math.sin(-.68+stage*1.19)]),metal,5)}let tilt=type==='ankle'?(-24+53*stage):type==='support'?48*stage:0;return q+shoe(a,k,face,front,tilt);};
+const arm=(sh,e,w,dark)=>{const col=dark?c.skinDark:c.skin;return roundedArm(sh,e,w,col);};
 let out=leg(b2,k2,a2,far,2)+arm(s2,e2,w2,far);const norm=vnorm(s,b),neck=mix(h,s,.32);
 out+=limb(neck,s,3.2,4.2,c.skin);
 const waist=mix(s,b,.72), shoulderWidth=front?14:8.4, hipWidth=front?10:9;
@@ -161,52 +159,289 @@ const sl=add(s,norm,shoulderWidth),sr=add(s,norm,-shoulderWidth),wl=add(waist,no
 out+='<path d="M'+xy(sl)+' Q'+xy(cl)+' '+xy(wl)+' Q'+xy(add(mix(waist,b,.5),norm,8))+' '+xy(bl)+' L'+xy(br)+' Q'+xy(add(mix(waist,b,.5),norm,-8))+' '+xy(wr)+' Q'+xy(cr)+' '+xy(sr)+' Q'+xy(add(s,sub(s,b),.07))+' '+xy(sl)+' Z" fill="'+c.top+'" stroke="'+c.stroke+'" stroke-width=".65"/>';
 out+=line(mix(sl,bl,.3),mix(sl,bl,.75),'#8198ab',.7);
 out+=limb(mix(s,b,.9),b,8,9,c.short);
-if(group==='chest')out+=limb(mix(s,b,.16),mix(s,b,.42),front?10:5.5,front?8:4,c.red,'none');
-if(group==='core')out+=limb(mix(s,b,.42),mix(s,b,.83),front?7:4.5,front?6:3.8,c.red,'none');
-if(group==='back'){if(front&&!backFace){out+=limb(add(mix(s,b,.28),norm,8),add(mix(s,b,.68),norm,5),2.5,1.7,c.red,'none')+limb(add(mix(s,b,.28),norm,-8),add(mix(s,b,.68),norm,-5),2.5,1.7,c.red,'none');}else out+=limb(mix(s,b,.14),mix(s,b,.65),front?10:4.4,front?6:3,c.red,'none');}
 out+=leg(b1,k1,a1,false,1);
-if(['glute','glutemed','quadglute','hamglute'].includes(group)){const gl=mix(b,mix(b,k1,.35),.35);out+=ellipse(gl,group==='glutemed'?5:7,5,c.red);}
 out+=arm(s1,e1,w1,false);
-if(['shoulder','rearshoulder'].includes(group)){out+=ellipse(s1,5.7,5,c.red);if(front)out+=ellipse(s2,5.7,5,c.red);}
-const angle=face==='up'?-90:face==='down'?70:0;
+const angle=face==='up'?-90:face==='down'?(type==='mat'&&h[0]>100?42:70):0;
 out+='<g transform="translate('+xy(h)+')'+(!front?(face==='left'?' scale(-1 1)':' rotate('+angle+')'):'')+'">'+ellipse([0,0],7.5,9,c.skin,c.stroke,.7);
 if(backFace){out+=ellipse([0,-1],7.5,8,'#483b42')+ellipse([-5,-8],4,4,'#483b42');}else if(front){out+='<path d="M-7 0 Q-10 -8 0 -10 Q8 -10 8 -1 L4 -4 Q0 -6 -5 -3 Z" fill="#483b42"/>'+ellipse([-7,-7],3.8,4.3,'#483b42')+ellipse([-2,1],.6,.65,c.stroke)+ellipse([2,1],.6,.65,c.stroke)+line([-1,5],[1,5],'#a66c65',.7);}else{out+='<path d="M-7 2 Q-10 -8 0 -10 Q6 -10 7 -4 Q2 -6 -2 -2 L-4 4 Z" fill="#483b42"/>'+ellipse([-7,-5],3.6,4.2,'#483b42')+poly([[6,-1],[9,1],[6,2]],c.skin,'none')+ellipse([4,0],.75,.65,c.stroke)+line([4,4],[6,4],'#a66c65',.7);}
 out+='</g>';return out;
 }
-function motion(from,to,key){const mapping={w:'w1',hip:'b',knee:'k1',ankle:'a1',shoulder:'s'},a=from[mapping[key]],b=to[mapping[key]];if(!a||!b)return '';const d=sub(b,a),l=Math.hypot(...d);if(l<5)return '';const u=[d[0]/l,d[1]/l],nrm=[-u[1],u[0]],sign=a[0]<55?-1:1;let start=add(a,nrm,sign*12),end=add(b,nrm,sign*12);start=start.map((x,i)=>Math.max(7,Math.min(i?106:172,x)));end=end.map((x,i)=>Math.max(7,Math.min(i?106:172,x)));const tip=[add(add(end,u,-6),nrm,3.4),end,add(add(end,u,-6),nrm,-3.4)];return line(start,end,'#ca6a33',1.8,'stroke-dasharray="4 2"')+poly(tip,'#ca6a33','none');}
-function scene(id,stage=0,arrow=false){const spec=A[id];if(!spec)return '';const [p0,p1,type,group,key]=spec,z0=getPose(p0),z1=getPose(p1),z=stage===1?z1:z0,eq=equipment(type,z,stage);let art='<rect x="0" y="0" width="180" height="120" rx="10" fill="'+colors.bg+'"/><path d="M6 113H174" stroke="'+colors.line+'" stroke-width="1.1"/>'+eq.under+person(z,group,type,stage)+eq.over;
-if(arrow==='brace'){const center=mix(z.s,z.b,.68);art+=ellipse(center,9,8,'none','#ca6a33',1.4)+ellipse(center,13,11,'none','#ca6a33',.7);}else if(arrow){if(id==='ankle')art+='<path d="M104 92 Q116 103 104 111" stroke="#ca6a33" stroke-width="1.8" stroke-dasharray="3 2" fill="none"/><path d="m104 92 7 2 -5 5m-2 12 7-2 -5-5" fill="#ca6a33"/>';else if(id==='plank')art+=line([52,62],[148,96],'#ca6a33',1.6,'stroke-dasharray="4 3"');else art+=motion(stage===1?z0:z1,stage===1?z1:z0,key);}
-const crop={glute:46,clamshell:36,hipthrust:46,pronew:54,plank:42,bird:28,floorpress:38,squeeze:38,triceps:27,deadbug:31}[id]||0;return '<svg viewBox="0 '+crop+' 180 '+(120-crop)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(stage===1?'发力姿势':'起始姿势')+'">'+art+'</svg>';
+// Anterior and posterior regions are selected independently. Within upper-back,
+// the two fan-shaped lateral paths (1,3) depict the lats; 0,2 flank the scapulae.
+function plate(id,back){
+ const parts=window.MusclePlates?.[+back];if(!parts)return '';
+ const regions={
+ lat:['','lat'],dbrow:['','lat middle'],cabrow:['','lat middle'],
+ pronew:['','middle scap rear'],facepull:['','middle rear'],dbreverse:['','rear middle'],reversepec:['','rear middle'],
+ deadbug:['abs obliques',''],plank:['abs obliques',''],bird:['abs obliques','gluteal'],pallof:['obliques abs',''],crunch:['abs',''],
+ floorpress:['chest','triceps'],inclinepush:['chest','triceps'],squeeze:['chest',''],chestpress:['chest','triceps'],inclinedb:['chest','triceps'],pecdeck:['chest',''],
+ glute:['','max'],hipthrust:['','max'],legpress:['quadriceps','max'],chair:['quadriceps','max'],goblet:['quadriceps','max'],dbhinge:['','max hamstring'],abduct:['','med'],clamshell:['','med'],calf:['','calves'],legcurl:['','hamstring'],ankle:['tibialis','calves'],
+ dbshoulder:['deltoids','triceps'],machinepress:['deltoids','triceps'],lateral:['deltoids','deltoids'],curl:['biceps',''],triceps:['','triceps'],pushdown:['','triceps']
+ };
+ const target=(regions[id]?.[+back]||'').split(' ');
+ const grad='mp'+id+(back?'b':'f');
+ const name=back?'背面':'正面';
+ const svg=Object.entries(parts).map(([k,paths])=>paths.map((d,i)=>{
+  const part=k==='upper-back'?(i%2?'lat':'scap'):k==='trapezius'?'middle':k==='gluteal'?(i===0||i===3?'med':'max'):k==='deltoids'&&back?'rear':k;
+  const hit=target.includes(part)||target.includes(k);
+  const fill=hit?'url(#'+grad+')':k==='hair'?'#59687c':k==='head'||k==='neck'?'#c4ced6':i%2?'#a6b5c4':'#afbfcb';
+  return '<path '+(hit?'data-region="'+part+'" ':'')+'fill="'+fill+'" stroke="'+(hit?'#b33132':'#8093a6')+'" stroke-width="1.6" d="'+d+'"/>';
+ }).join('')).join('');
+ return '<svg viewBox="'+(back?'798 -10 690 1470':'-26 -10 690 1470')+'" role="img" aria-label="'+name+'肌群"><defs><linearGradient id="'+grad+'" x2=".6" y2="1"><stop stop-color="#ff8366"/><stop offset=".62" stop-color="#e4473e"/><stop offset="1" stop-color="#ad2a38"/></linearGradient></defs>'+svg+'</svg>';
 }
-function muscleFigure(group,back){const skin='#d8b5a5',base='#e4d7d0',outline='#9b8079',hi='#e56f55',lo='#f1bc9b';const active=(k)=>({back:['back'],rearshoulder:['shoulder','back'],core:['core'],chest:['chest'],glute:['glute'],quadglute:['quad','glute'],hamglute:['ham','glute'],glutemed:['glutemed'],calf:['calf'],ham:['ham'],shoulder:['shoulder'],biceps:['biceps'],triceps:['triceps'],whole:['whole']}[group]||[]).includes(k);
-const color=k=>active(k)?hi:active('whole')?lo:base;
-let s='<svg viewBox="0 0 92 138" role="img" aria-label="'+(back?'背面':'正面')+'">'+ellipse([46,12],8,9,skin,outline,.65)+rect(43,20,6,5,skin,1);
-s+=poly([[33,27],[23,32],[20,57],[17,82],[25,83],[31,59],[35,45],[36,64],[29,78],[32,96],[33,131],[42,132],[46,95],[50,132],[59,131],[60,96],[63,78],[56,64],[57,45],[61,59],[67,83],[75,82],[72,57],[69,32],[59,27]],base,outline,.8);
-s+=ellipse([31,33],6.6,9,color('shoulder'),outline,.45)+ellipse([61,33],6.6,9,color('shoulder'),outline,.45);
-if(back){s+=poly([[34,31],[44,27],[43,56],[36,62],[32,45]],color('back'),outline,.45)+poly([[58,31],[48,27],[49,56],[56,62],[60,45]],color('back'),outline,.45)+ellipse([39,74],9,9,color('glute'),outline,.45)+ellipse([53,74],9,9,color('glute'),outline,.45)+ellipse([32,69],4.7,6,color('glutemed'),outline,.4)+ellipse([60,69],4.7,6,color('glutemed'),outline,.4);}
-else{s+=ellipse([39,37],10,7,color('chest'),outline,.45)+ellipse([53,37],10,7,color('chest'),outline,.45)+rect(38,45,16,21,color('core'),5)+line([46,46],[46,65],outline,.6)+line([39,53],[53,53],outline,.6)+line([39,60],[53,60],outline,.6);}
-for(const x of [27,65])s+=ellipse([x,48],4.1,9,color(back?'triceps':'biceps'),outline,.4);
-for(const x of [38,54]){s+=ellipse([x,92],6,13,color(back?'ham':'quad'),outline,.45)+ellipse([x,116],5,10,color(back?'calf':'other'),outline,.45);}
-return s+'</svg>';}
+const metal='#4d6076',lightMetal='#94a7b9',rubber='#28394c',peach='#ebba96',ink='#603e38',warm='#aa6b53';
+const path2=(d,fill,stroke='none',sw=.7)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+sw+'"/>';
+const reflect=(art,c=120)=>art+'<g transform="translate('+2*c+' 0) scale(-1 1)">'+art+'</g>';
+const board=(box,label,art)=>'<svg viewBox="'+box+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+label+'">'+art+'</svg>';
+function roundedArm(a,b,c,col=peach){
+ const v=vnorm(a,b),u=vnorm(b,c);
+ const seg=(a,b,v,r,t,bulge)=>path2('M'+xy(add(a,v,r))+' Q'+xy(add(mix(a,b,.47),v,bulge))+' '+xy(add(b,v,t))+' Q'+xy(add(b,sub(b,a),.19))+' '+xy(add(b,v,-t))+' Q'+xy(add(mix(a,b,.5),v,-bulge))+' '+xy(add(a,v,-r))+' Z',col,ink,.55);
+ return seg(a,b,v,5.3,3.7,5.7)+ellipse(a,5.6,5.6,col,ink,.5)+seg(b,c,u,3.65,2.65,5.2)+joint(b,3.48,col)+line(add(mix(a,b,.25),v,2.4),add(mix(a,b,.75),v,2.5),warm,.56)+line(add(mix(b,c,.13),u,2.7),add(mix(b,c,.8),u,1.7),warm,.52)+ellipse(c,3.6,4,col,ink,.48);
+}
+function dorsal(w,t){
+ const base=path2('M114 58 L114 65 Q111 69 101 71 Q92 72 94 81 L100 88 Q105 104 104 117 L103 122 Q120 130 137 122 L136 117 Q135 104 140 88 L146 81 Q148 72 139 71 Q129 69 126 65 L126 58Z','#c0c6ce','#536176');
+ const wing=path2('M99 77 Q102 86 111 85 L119 97 Q118 104 106 115 Q106 97 99 88Z',w?'#909eaf':'#e54b43',w?'#64758b':'#ad3631')+
+ path2('M102 76 Q108 77 112 82 L103 83 Z',w?'#ed8560':'#9eaabb','#738293',.4)+
+ path2('M115 64 Q112 70 102 72 Q109 76 112 84 L119.6 95 L119.6 67Z',w?'#e54b43':'#8d9bb2','#657185',.4)+
+ path2('M104 116 Q113 110 119 100 L119 120 Q113 120 104 116Z','#91a1b4','#667588',.42)+
+ path2('M96 74 Q99 69 105 72 Q100 77 100 83 C94 83 91 79 96 74Z',w?'#f57753':'#aab8c7','#697889',.45)+
+ Array.from({length:5},(_,i)=>path2('M'+(101+i*1.65)+' '+(85+i*.2)+' Q'+(106+i)+' '+(95+i)+' '+(106+2.5*i)+' '+(110-2.6*i),'none',w?'#76889e':'#ffa281',.5)).join('')+
+ path2('M114 69 L118 78 M111 74 L118 83 M112 80 L118 88 M109 114 L117 107','none',w?'#ffa483':'#c9d2db',.6);
+ const head=ellipse([120,55],10,11.7,peach,ink)+ellipse([120,53],10.1,11.6,'#343445')+ellipse([116,44],6,5,'#343445')+path2('M112 53 Q112 45 120 45 M115 60 Q114 50 123 46','none','#676579',.9);
+ return base+reflect(wing)+head;
+}
+function pulldown(t){
+ // Seated posterior view. The bar passes in front of the head and upper chest.
+ const y=25+51*t,hand=[70,y],shoulder=[97,77];
+ const dist=Math.hypot(27,77-y),height=Math.sqrt(Math.max(0,30*30-dist*dist/4));
+ const elbow=add(mix(shoulder,hand,.5),vnorm(hand,shoulder),height);
+ const rail=(a,b,w=5)=>line(a,b,metal,w)+line(add(a,[.7,0]),add(b,[.7,0]),lightMetal,w*.36);
+ let art=ellipse([120,171],99,4,'#dce4eb')+rail([53,168],[190,168],6)+rail([183,167],[183,7])+rail([119,7],[183,7])+rail([165,42],[165,166],2.5)+rail([179,42],[179,166],2.5)+line([120,y],[120,5],rubber,1.1)+line([120,5],[172,5],rubber,1.1)+line([172,5],[172,136-18*t],rubber,1.1);
+ for(const x of [120,172])art+=ellipse([x,8],4.3,4.3,rubber)+joint([x,8],1.6,lightMetal);
+ for(let j=0;j<10;j++){let Y=111+5.3*j-(j<4?18*t:0);art+=rect(160,Y,24,4.8,j<4?metal:rubber,1)+joint([172,Y+2.4],1.1,j===3?'#ef9940':'#bac5d0')}
+ art+=rail([120,130],[120,168],7)+rect(95,131,50,6,rubber)+reflect(path2('M106 116 Q94 114 87 127 L86 160 L96 160 L98 138 L118 132Z','#374562',rubber)+path2('M86 157 L95 157 L95 166 L81 166 Q79 163 86 157Z','#fefefe',metal)+line([84,167],[95,167],metal,1.7)+line([87,126],[109,126],rubber,8)+line([89,124],[105,124],lightMetal,1.1));
+ art+=rect(101,113,38,20,'#344765',7)+line([102,117],[138,117],'#65849c',2);
+ art+=line([65,y],[175,y],metal,3)+reflect(line([53,y+5],[68,y],rubber,3.8)+line([54,y+4],[65,y],lightMetal,.65))+joint([120,y],2.6,metal);
+ art+=reflect(roundedArm(shoulder,elbow,hand)+line([68,y-2],[73,y-2],ink,.65))+dorsal(false,t);
+ return board('26 0 177 178','高位下拉，背面，横杆向胸前移动',art);
+}
+function proneW(t){
+ const sh=[97,77],e=[76-5*t,99-6*t],w=[55-4*t,78-10*t];
+ const leg=path2('M104 116 L104 126 L136 126 L136 116Z','#344765',rubber);
+ let art=rect(33,26,174,170,'#dfe8ef',9)+rect(37,30,166,162,'#eef4f6',7)+reflect(leg);
+ art+=reflect(line([98,79],add(e,[1,2+6*t]),'#d2dde6',11)+line(add(e,[1,2+6*t]),add(w,[1,2+6*t]),'#d2dde6',8)+roundedArm(sh,e,w)+line([w[0]-1,w[1]+1],[w[0]-4,w[1]-5],peach,4));
+ art+=dorsal(true,t)+rect(102,117,36,11,'#354664',3);
+ art+='<g transform="translate(45 125)">'+rect(0,0,150,52,'#f9fbfe',6)+rect(6,42,138,4,'#b6c7d7',2)+rect(14,36,19,6,'#7e98b0',2)+line([22,29],[42,32],peach,7)+ellipse([22,29],10,7,peach,ink)+path2('M12 28 Q15 19 28 22 L32 28 L20 27Z','#343445')+ellipse([17,21],4,4,'#343445')+path2('M37 27 Q65 23 94 29 L140 31 L140 42 L38 42Z','#8297ac',metal)+line([91,35],[139,36],'#344765',11)+roundedArm([43,32],[59,38-t*10],[34,38-t*10])+path2('M60 25V13 M57 16 L60 13 63 16','none','#b74632',1.7)+'</g>';
+ return board('22 24 196 160','俯卧 W 举，俯视，屈肘向两侧轻抬',art);
+}
+function deadBug(t,reverse){
+ // Project opposite pairs on different planes. The straightening leg follows a hip arc.
+ const A=[91,115],H=[151,116];
+ function pair(far){
+  let a=far?add(A,[7,-9]):A,b=far?add(H,[8,-9]):H;
+  const reach=(far===reverse)?t:0,extend=(far===reverse)?0:t;
+  const armAngle=reach*1.24,thigh=extend*1.33,shin=extend*.19;
+  const elbow=add(a,[-31*Math.sin(armAngle),-31*Math.cos(armAngle)]);
+  const hand=add(a,[-61*Math.sin(armAngle),-61*Math.cos(armAngle)]);
+  const knee=add(b,[42*Math.sin(thigh),-42*Math.cos(thigh)]);
+  const foot=add(knee,[44*Math.cos(shin),-44*Math.sin(shin)]);
+  const col=far?'#567895':'#33465b',tone=far?'#bf8066':peach;
+  const leg=limb(b,knee,10,6,col)+joint(knee,6,col)+limb(knee,foot,6,3.3,col)+line(mix(b,knee,.12),mix(b,knee,.86),far?'#789ab2':'#506d89',1.4)+path2('M'+xy(add(foot,[-2,3]))+' l0 -15 q1 -5 4 -3 l3 17 q-2 4 -7 1Z','#fbfcfd',metal,1);
+  const arm=roundedArm(a,elbow,hand,tone)+line(hand,add(hand,[-7*Math.sin(armAngle),-7*Math.cos(armAngle)]),tone,5)+(far===reverse?line(mix(elbow,hand,.81),mix(elbow,hand,.9),'#008277',6):'');
+  return {leg:leg+(far!==reverse?line(mix(knee,foot,.8),mix(knee,foot,.92),'#008277',8):''),arm};
+ }
+ const far=pair(true),near=pair(false);
+ let art=rect(34,123,217,6,'#9eafc1')+line([38,129],[247,129],metal,1.1)+far.leg+far.arm+
+ line([72,114],A,peach,10)+ellipse([62,111],13,11,peach,ink)+path2('M49 110 Q46 123 64 123 L74 120 Q72 113 56 110 L54 102 Q49 104 49 110Z','#323446')+ellipse([46,117],6,6,'#323446')+path2('M60 103 L64 98 L66 103Z',peach)+joint([58,105],.8,ink)+
+ path2('M82 120 Q79 107 95 102 Q106 97 115 104 L137 108 L153 106 Q168 112 157 124 L92 124Z','#8eabc3',metal)+
+ path2('M114 104 L137 108 L138 118 Q125 113 113 114Z','#e45746','#b83531')+line([122,106],[121,113],'#ffab8a',.8)+line([130,108],[129,114],'#ffab8a',.8)+
+ ellipse([149,116],13,9,'#33465b')+near.leg+near.arm;
+ return board('15 27 245 111','死虫式，'+(reverse?'右臂与左腿':'左臂与右腿')+'对侧伸展',art);
+}
+const cycles={
+ lat:['坐稳压腿，双臂上伸','屈肘下拉，横杆走胸前','拉至上胸附近，肩放松','缓慢伸肘回放'],
+ pronew:['额头垫稳，双臂摆成 W','轻抬双手和肘','肩胛轻收，颈部放松','慢慢落回垫面'],
+ glute:['脚掌踩稳，肩背贴垫','呼气抬髋','肩、髋、膝接近一线','吸气，控制落髋'],
+ goblet:['哑铃贴胸','屈髋屈膝下蹲','脚跟踩稳，膝随脚尖','推地起身'],
+ dbhinge:['双膝微屈','髋后移，哑铃贴腿','大腿后侧有牵拉感即可','伸髋站直'],
+ inclinepush:['双手撑稳','屈肘靠近支撑面','保持躯干成线','推回起点'],
+ plank:['前臂支撑，肘在肩下','保持直线，缓慢吸气','呼气，保持躯干稳定','继续自然呼吸'],
+ posture:['双脚落地','肩颈放松','自然换姿势','双脚重新踩稳'],
+ ankle:['勾起脚尖','脚踝缓慢转动','向下绷脚','再勾起脚尖'],
+ triceps:['上臂保持稳定','伸肘推起','手腕保持自然','屈肘，控制回落'],
+ legpress:['脚掌贴紧踏板','双脚推开','留一点屈膝余量','控制回程，骨盆贴稳'],
+ pallof:['侧对拉力，握把靠胸','向胸口正前方推','保持躯干朝前','慢慢收回，再换方向'],
+ crunch:['坐稳，调整肩垫','肋骨向骨盆靠近','腹部收紧','慢回中立'],
+ clamshell:['侧卧，双脚相贴','上方膝盖打开','骨盆保持稳定','两膝合拢'],
+ chair:['坐稳，双脚踩实','稍向前倾，推地','双脚站稳','屈髋屈膝坐回椅面'],
+ hipthrust:['上背靠稳，髋垫固定','脚掌推地，伸髋','肋骨收住，避免挺腰','髋部缓慢下落']
+};
+const alternating=['deadbug','bird','dbrow','pallof','clamshell'];
+function stageLabels(id){
+ if(id==='deadbug'||id==='bird')return ['预备','右臂＋左腿伸展','保持骨盆稳定','回中','预备换侧','左臂＋右腿伸展','保持骨盆稳定','回中'];
+ if(['walk3','walk20','rest'].includes(id))return ['左脚迈出','重心前移','右脚迈出','自然交替'];
+ if(id==='dbrow')return ['右手持铃','肘拉向髋','肩不过度上提','慢放回起点','换左手持铃','肘拉向髋','躯干保持稳定','慢放回起点'];
+ const list=cycles[id]||['准备',info[id][3],'短暂停稳','控制还原'];
+ return alternating.includes(id)?[...list,...list.map(s=>'换侧 · '+s)]:list;
+}
+function machine(type,z,t,eq){
+ let {under,over}=eq;
+ const {w1,w2,s,b,k1,k2,a1,a2}=z;
+ const bar=(a,b,w=3)=>line(a,b,metal,w)+line(a,b,lightMetal,w*.3);
+ const stack=(x,y)=>{
+  let q=rect(x-3,y-4,18,118-y,'#c1cdd7',2)+rect(x,y,12,113-y,'#f5f7f9',1)+bar([x+6,y],[x+6,111],1.6);
+  for(let j=0;j<10;j++)q+=rect(x,71+j*4-(j<3?11*t:0),12,3.5,j<3?metal:rubber,.6)+joint([x+6,72.8+j*4-(j<3?11*t:0)],.7,j===2?'#f7b85d':'#adc1d2');
+  return q;
+ };
+ if(['face','cabrow','pallof','pushdown'].includes(type)){
+  under+=stack(149,13);over+=ellipse([155,type==='face'?36:type==='cabrow'?59:type==='pushdown'?12:48],3,3,metal,rubber)+line([155,11],[155,72-t*11],rubber,.6);
+ }
+ if(['crunch','chestmachine','legcurl','abduct','pec','reversepec','shouldermachine','hipbench'].includes(type)){
+  const x=type==='hipbench'?151:type==='legcurl'?12:type==='shouldermachine'||type==='pec'||type==='reversepec'?5:9;
+  under=stack(x,26)+bar([x+6,110],[type==='hipbench'?100:72,110],4)+under;
+  if(type==='crunch')over+=line([63,55],w1,metal,3.5)+ellipse(w1,5,5,rubber)+joint([63,55],3,lightMetal);
+  if(type==='legcurl')over+=bar(k1,add(a1,[0,-5]),2.4)+joint(k1,3,metal)+rect(70,65,18,6,rubber);
+  if(type==='abduct')over+=bar([89,109],[k1[0]-5,k1[1]+2],2)+bar([89,109],[k2[0]+5,k2[1]+2],2)+joint([89,109],3,metal);
+  if(type==='hipbench')over+=ellipse([154,109],7,7,rubber)+joint([154,109],2,lightMetal);
+ }
+ if(type==='legpress'){
+  under+=bar([73,110],[165,28],4)+bar([67,112],[165,112],4)+bar([165,112],[165,28],4);
+  over+=ellipse(add(a1,[6,-3]),8,8,metal,rubber)+joint(add(a1,[6,-3]),2,lightMetal);
+ }
+ if(type==='seatdb'||type==='seat'||type==='ankle')under+=bar([43,112],[114,112]);
+ if(type==='db'&&z.face==='left')under+=weight(z.w2);
+ if(type==='pallof'){
+  over+=rect(108,60,64,41,'#fff',5)+line([114,87],[163,87],metal,2)+ellipse([138,89],5,5,rubber)+line([128,88],[134,82-t*13],peach,4)+line([148,88],[142,82-t*13],peach,4)+line([134,82-t*13],[142,82-t*13],rubber,2)+line([138,82-t*13],[166,76],metal,1)+path2('M122 82V67 M119 70 L122 67 125 70','none','#c95139',1.6);
+ }
+ if(type==='face'||type==='pushdown'){const start=add(w1,[8,-4]);over+=line(start,w1,rubber,2)+line(start,z.w2,rubber,2)+joint(w1,2.3,metal)+joint(z.w2,2.3,metal);}
+ if(type==='squeeze')over+=path2('M22 64H34 M31 61L34 64L31 67 M76 64H64 M67 61L64 64L67 67','none','#bf4a36',1.6);
+ return {under,over};
+}
+function frame(id,t,other=false){
+ if(id==='lat')return pulldown(t);
+ if(id==='pronew')return proneW(t);
+ if(id==='deadbug')return deadBug(t,!other);
+ const [p0,p1,type,group,key]=A[id];
+ const walk=['walk3','walk20','rest'].includes(id);
+ const z0=getPose(p0),z1=getPose(p1),z={...z0};
+ for(const k in z)if(Array.isArray(z[k]))z[k]=mix(z0[k],z1[k],t);
+ if(id==='bird'){
+  const r=t*Math.PI/2;
+  z.e1=add(z.s1,[25*Math.sin(r),24*Math.cos(r)]);z.w1=add(z.s1,[49*Math.sin(r),48*Math.cos(r)]);
+  z.k1=add(z.b1,[-30*Math.sin(r),42*Math.cos(r)]);z.a1=add(z.k1,[-26,4*(1-t)]);
+  z.k2=[74,105];z.a2=[49,108];z.w2=[109,109];
+  for(const p of (other?['e','w']:['k','a'])){
+   const q=z[p+'1'];z[p+'1']=z[p+'2'];z[p+'2']=add(q,[0,-3]);
+  }
+ }
+ if(id==='cabrow'||id==='chestpress'){
+   z.e1=id==='cabrow'?[88-61*t,57+13*t]:[36+46*t,62-13*t];
+   z.e2=add(z.e1,[4,-3]);
+ }
+ if(id==='facepull'){
+  z.w1=[122-55*t,36-17*t];z.w2=[122-55*t,36-11*t];
+  z.e1=[89-56*t,36+1*t];z.e2=[89-50*t,34-3*t];
+ }
+ if(id==='hipthrust'){
+  z.s=z.s1=[47,83];z.s2=[51,80];z.h=[26,80];
+  z.b=z.b1=[87,100-17*t];z.b2=add(z.b,[4,-3]);z.k1=[124,83];z.k2=[128,81];z.a1=[127,109];z.a2=[132,107];
+  z.w1=add(z.b,[0,-6]);z.e1=mix(z.s,z.w1,.5);z.w2=add(z.w1,[5,-2]);z.e2=add(z.e1,[4,-3]);
+ }
+ if(id==='goblet'){z.w1=add(z.s1,[-10,5]);z.w2=add(z.w1,[2,-1]);z.e1=add(z.s1,[-5,19]);z.e2=add(z.e1,[2,-2]);}
+ if(id==='dbhinge'){
+  z.w1=[74+3*t,74+20*t];z.e1=mix(z.s1,z.w1,.48);z.e2=add(z.e1,[4,-3]);z.w2=add(z.w1,[4,-3]);
+ }
+ if(id==='inclinepush'){z.w1=[24,73];z.w2=[28,73];}
+ if(id==='squeeze'){z.w1[0]+=2;z.w2[0]-=2}
+ if(id==='pallof'){
+  z.w1=[76,44-4*t];z.w2=[78,44-4*t];
+  z.e1=[56+t*12,53-t*9];z.e2=[96-t*12,53-t*9];
+ }
+ if(walk){z.a1[1]-=8*Math.sin(Math.PI*t)*Number(!other);z.a2[1]-=8*Math.sin(Math.PI*t)*Number(other)}
+ if(id==='plank')z.s[1]-=t*.85;
+ if(id==='clamshell'){z.a1=z.a2=[148,105];z.k1=[119-6*t,79-23*t]}
+ if(id==='curl'||id==='triceps'||id==='pushdown'||id==='legcurl'){
+  const pivot=id==='legcurl'?'k1':'e1',end=id==='legcurl'?'a1':'w1';
+  const p=sub(z0[end],z0[pivot]),q=sub(z1[end],z1[pivot]);
+  let a=Math.atan2(p[1],p[0]),b=Math.atan2(q[1],q[0]);const ang=a+t*Math.atan2(Math.sin(b-a),Math.cos(b-a)),len=Math.hypot(...p)*(1-t)+Math.hypot(...q)*t;
+  z[end]=add(z[pivot],[len*Math.cos(ang),len*Math.sin(ang)]);
+  if(id!=='legcurl')z.w2=add(z.w1,[4,-3]);
+ }
+ if(id==='lateral'){const r=t*1.42+.15;for(let j of [1,2]){const d=j===1?-1:1;z['e'+j]=add(z['s'+j],[d*26*Math.sin(r),26*Math.cos(r)]);z['w'+j]=add(z['e'+j],[d*27*Math.sin(r-.1),27*Math.cos(r-.1)]);}}
+ const eq=machine(type,z,t,equipment(type,z,t));
+ const crop={hipthrust:45,glute:44,clamshell:36,plank:40,bird:24,floorpress:34,squeeze:34,triceps:19,inclinepush:10}[id]||0;
+ const flip=other&&['dbrow','pallof','clamshell'].includes(id);
+ let art=eq.under+person(z,'none',type,t)+eq.over;
+ if(id==='bird'){
+  const hand=other?z.w2:z.w1,foot=other?z.a1:z.a2;
+  art+=joint(hand,3,'#f88a40')+joint(foot,3,'#f88a40');
+ }
+ if(id==='legpress')art+=line([z.a1[0]-5,z.a1[1]-14],[z.a1[0]+9,z.a1[1]+4],rubber,3);
+
+ if(flip)art='<g transform="translate(180 0) scale(-1 1)">'+art+'</g>';
+ return board('0 '+(crop-4)+' 180 '+(124-crop),info[id][0],line([5,114],[175,114],'#cad5de',1.1)+art);
+}
+function scene(id,stage=0){return Object.hasOwn(A,id)?frame(id,stage):''}
+function player(id){
+ const labels=stageLabels(id);
+ const view={walk20:'以步行为例',badminton:'持拍准备示意',squeeze:'侧视图 · 双铃始终轻贴',lat:'背视图 · 杆在胸前',pronew:'俯视与侧视 · 手肘轻抬离垫',deadbug:'绿色腕带和脚带标出本侧动作',bird:'侧视图 · 对侧手脚',pallof:'正面与俯视 · 向前推',plank:'静态保持 · 自然呼吸'}[id]|| (labels.length===8?'左右各一次':'循环示范');
+ return '<div class="trainer" data-movement="'+id+'"><div class="movie"><div class="camera">'+view+'</div><div class="pose-window">'+frame(id,0)+'</div></div><div class="cue-strip"><b>1 / '+labels.length+'</b><strong>'+labels[0]+'</strong></div><div class="phase-track">'+labels.map((l,i)=>'<button type="button" title="'+l+'" aria-label="第'+(i+1)+'步 '+l+'" data-frame="'+i+'"></button>').join('')+'</div><div class="transport"><button type="button" data-ctrl="prev">‹ 上一步</button><button type="button" data-ctrl="toggle">播放</button><button type="button" data-ctrl="next">下一步 ›</button></div></div>';
+}
+let stopLast;
+function bind(modal,id){
+ stopLast?.();const box=modal.querySelector('.trainer');if(!box||!Object.hasOwn(A,id)||!box.querySelectorAll)return;
+ const labels=stageLabels(id),nodes=Array.from(box.querySelectorAll('[data-frame]')),play=box.querySelector('[data-ctrl="toggle"]'),screen=box.querySelector('.pose-window');
+ let timer=0,last=-1,elapsed=0,rate=1300,running=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,start=performance.now(),painted=-100;
+ function show(n,ratio){
+  const part=n%4,other=n>3,walk=['walk3','walk20','rest'].includes(id);
+  const u=(1-Math.cos(Math.PI*ratio))/2;
+  const level=part===0?0:part===1?u:part===2?1:1-u;
+  const mirror=walk?part===3:other;
+  if(n!==last){
+   last=n;box.querySelector('.cue-strip strong').textContent=labels[n];box.querySelector('.cue-strip b').textContent=(n+1)+' / '+labels.length;
+   nodes.forEach((el,i)=>el.setAttribute('aria-current',String(i===n)));
+  }
+  const code=Math.round(level*40)+(mirror?100:0);
+  if(code!==painted){screen.innerHTML=frame(id,level,mirror);painted=code}
+ }
+ function loop(now){
+  if(!modal.open||!box.isConnected||!running)return;
+  elapsed=(now-start)/rate;const n=Math.floor(elapsed);show(n%labels.length,elapsed-n);
+  timer=requestAnimationFrame(loop);
+ }
+ const sync=()=>{cancelAnimationFrame(timer);play.textContent=running?'Ⅱ 暂停':'▶ 播放';if(running){start=performance.now()-elapsed*rate;timer=requestAnimationFrame(loop)}};
+ box.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ctrl==='toggle')running=!running;
+  else{running=false;let i=b.dataset.frame===undefined?last+(b.dataset.ctrl==='prev'?-1:1):Number(b.dataset.frame);
+   i=(i+labels.length)%labels.length;elapsed=i+([0,.56,0,.73][i%4]);show(i,elapsed-i);}
+  sync();
+ });
+ const stop=()=>{running=false;cancelAnimationFrame(timer);modal.removeEventListener('close',stop)};
+ modal.addEventListener('close',stop);stopLast=stop;show(0,0);sync();
+}
 const safe=(x)=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function details(id,c,e,d,rest,notes){const m=info[id],a=A[id],x=c||extras[id];if(!m||!a||!x)return '';
+function details(id,c,e,d,rest,notes){const m=info[id],a=A[id];let x=c||extras[id];if(!Object.hasOwn(A,id)||!m||!a||!x)return '';
 const [en,eq,region,cue,levels,alt,altID,breath]=m,group=a[3],free=!levels,staticMove=id==='plank'||id==='posture';
-const figures=free||staticMove?[[0,'01 起始',false],[1,staticMove?'02 保持':'02 活动',true]]:[[0,'01 起始',false],[0,'02 稳定','brace'],[1,'03 发力',true],[0,'04 还原',true]];
 const doseLabels=free?(id==='ankle'?[['建议次数','20 次'],['节奏','慢速'],['器械',eq]]:[['建议时长',id==='walk3'?'3 分钟':(e.mins||5)+' 分钟'],['节奏','舒适'],['器械',eq]]):[['组数',d.sets],['每组',d.reps+' '+d.unit],['组间休息',rest+'s']];
+if(id==='bird')x={...x,finish:'右手向前、左腿向后伸，收回到四点跪姿。再换左手和右腿。橙色标记表示伸出的手和脚。'};
+if(id==='lat')x={...x,setup:'调整座椅和压腿垫，让双脚踩稳。正握横杆，双手略宽于肩。',finish:'肘向下、向身体两侧靠拢，杆拉至上胸前方。保持颈部自然，控制横杆回升。',cue:'腋下到背部两侧收紧，别把横杆拉到颈后'};
+if(id==='pronew')x={...x,muscle:'中下斜方肌、肩胛周围肌群',cue:'肩胛骨向脊柱轻收，肩膀远离耳朵',finish:'手和肘一同轻抬离垫，保持 W 形。额头留在毛巾上，别抬胸借力。'};
+if(id==='deadbug')x={...x,setup:'仰卧，髋膝弯曲约 90°，双臂向上。伸展幅度以腰部保持稳定为限。',finish:'右臂向头顶方向伸、左腿向前伸。回中后换左臂和右腿。每侧伸出再收回算该侧一次。'};
 const step1=x.setup,step2=(id==='glute'?'双脚踩稳，轻收腹，不让肋骨抬起。':id==='plank'?'保持头、肩、髋在同一条斜线上。':cue+'。'),step3=x.finish,step4=staticMove?'保持自然呼吸；疲劳时结束并放松。':free?'舒适为先，可以随时暂停。':'缓慢回程，重新稳定姿势后再重复。';
-const linkNHS=['glute','goblet','calf','chair'].includes(id)?'<a target="_blank" rel="noopener noreferrer" href="https://www.nth.nhs.uk/resources/lower-limb-exercise-and-education/">NHS 下肢动作参考 ↗</a>':'';
+const refs={lat:['https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/','ACE 高位下拉图解'],pronew:['https://www.acefitness.org/resources/everyone/exercise-library/249/prone-scapular-shoulder-stabilization-series-i-y-t-w-o-formation/','ACE 俯卧 W 举图解'],deadbug:['https://health.clevelandclinic.org/best-core-exercises','克利夫兰诊所 · 死虫式']};
+const linkNHS=refs[id]?'<a target="_blank" rel="noopener noreferrer" href="'+refs[id][0]+'">'+refs[id][1]+' ↗</a>':['glute','goblet','calf','chair'].includes(id)?'<a target="_blank" rel="noopener noreferrer" href="https://www.nth.nhs.uk/resources/lower-limb-exercise-and-education/">NHS 下肢动作参考 ↗</a>':'';
 const alternate=altID===id?safe(alt):'<button type="button" class="ghost small guide-alt" data-action="v2-detail" data-id="'+safe(altID)+'">'+safe(alt)+' →</button>';
 return '<article class="guide"><div class="guide-sub"><div>'+safe(en)+'</div><span>'+safe(eq)+'</span></div>'+
-'<div class="guide-figures">'+figures.map(([i,l,mark])=>'<figure><figcaption>'+l+'</figcaption>'+scene(id,i,mark)+'</figure>').join('')+'</div>'+
-'<div class="guide-legend">'+(group==='whole'?'': '<i></i>珊瑚色：主要受力区域示意 · ')+(staticMove?'保持稳定':'橙色箭头：动作方向')+'</div>'+
+player(id)+
 '<div class="guide-dose">'+doseLabels.map(([k,val])=>'<div><span>'+safe(k)+'</span><strong>'+safe(val)+'</strong></div>').join('')+'</div>'+
-'<section class="guide-section"><h3>目标肌群</h3><div class="guide-muscle"><div class="guide-bodies"><div>'+muscleFigure(group,false)+'<b>正面</b></div><div>'+muscleFigure(group,true)+'<b>背面</b></div></div><div><strong>'+safe(x.muscle)+'</strong><p>'+safe(region)+'</p><p class="guide-cue">'+safe(cue)+'</p></div></div></section>'+
+(group==='whole'?'':'<section class="guide-section"><h3>目标肌群</h3><div class="guide-muscle"><div class="guide-bodies"><div>'+plate(id,false)+'<b>正面</b></div><div>'+plate(id,true)+'<b>背面</b></div></div><div><strong>'+safe(x.muscle)+'</strong><p>'+safe(region)+'</p><p class="guide-cue">'+safe(cue)+'</p></div></div><div class="plate-key">红色标出主要训练区域</div></section>')+
 '<section class="guide-section"><h3>动作步骤</h3><ol class="guide-steps">'+[['准备',step1],['稳定',step2],['发力',step3],['还原 / 结束',step4]].map(([title,txt])=>'<li><div><strong>'+title+'</strong><p>'+safe(txt)+'</p></div></li>').join('')+'</ol></section>'+
 '<section class="guide-section guide-good"><h3>✓ 正确发力感</h3><p>'+safe(x.cue)+'。动作应当可控，目标区域有发力感；不必追求酸痛。</p><h3>呼吸方式</h3><p>'+safe(breath)+'。</p></section>'+
 '<section class="guide-section guide-warn"><h3>✕ 常见错误</h3><p>'+safe(x.error)+'</p><p>出现明显疼痛、麻木或异常不适时停止，不要硬撑。</p></section>'+
 (levels?'<section class="guide-section"><h3>难度进阶</h3><div class="guide-levels">'+levels.split('|').map((title,i)=>'<div><b>Lv.'+(i+1)+'</b><span>'+safe(title)+'</span><strong>'+(id==='plank'?'按稳定时长':i===0?'2 组 × '+safe(x.reps||d.reps)+safe(d.unit):i===3?'按能力调整':'2–3 组 × '+safe(x.reps||d.reps)+safe(d.unit))+'</strong></div>').join('')+'</div><p class="guide-note">动作稳定、能呼吸、没有疼痛或次日加重，再尝试下一档。等级不绑定 XP。</p></section>':'')+
 '<section class="guide-section"><h3>替代动作</h3>'+alternate+'</section>'+
-'<section class="guide-section guide-sources"><h3>动作参考</h3><a target="_blank" rel="noopener noreferrer" href="https://www.acefitness.org/resources/everyone/exercise-library/">ACE 动作库 ↗</a>'+linkNHS+'<p class="guide-note">原创示意用于帮助理解姿势和肌群区域，并非精确解剖图或医学处方。器械请按现场说明调节。</p></section></article>';
+'<section class="guide-section guide-sources"><h3>动作参考</h3><a target="_blank" rel="noopener noreferrer" href="https://www.acefitness.org/resources/everyone/exercise-library/">ACE 动作库 ↗</a>'+linkNHS+'<p class="guide-note">分解动画供学习动作顺序，肌群图仅标示大致区域。器械结构以现场为准。<a href="https://github.com/HichamELBSI/react-native-body-highlighter" target="_blank" rel="noopener noreferrer">肌群底图来源 · MIT</a></p></section></article>';
 }
-window.MovementGuide={has:id=>Boolean(A[id]&&info[id]),details,scene,info};
+window.MovementGuide={has:id=>Object.hasOwn(A,id)&&Object.hasOwn(info,id),details,scene,info,bind,frame,stageLabels};
 })();
